@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Аккаунт заблокирован — Quickly</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #17212b; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .ban-card { background: #1e2a36; border-radius: 28px; padding: 40px; max-width: 450px; width: 100%; text-align: center; }
+        .ban-icon { font-size: 80px; margin-bottom: 20px; }
+        .ban-icon img { width: 80px; height: 80px; }
+        h1 { color: white; font-size: 28px; margin-bottom: 16px; }
+        .reason-box { background: #17212b; border-radius: 16px; padding: 20px; margin: 20px 0; text-align: left; }
+        .reason-label { color: #8e9eae; font-size: 12px; margin-bottom: 8px; }
+        .reason-text { color: white; font-size: 16px; }
+        .admin-info { color: #8e9eae; font-size: 13px; margin-top: 16px; }
+        .logout-btn { background: #e53935; color: white; border: none; padding: 14px 30px; border-radius: 50px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 20px; width: 100%; }
+        .logout-btn:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+    <div class="ban-card">
+        <div class="ban-icon"><img src="banned.png" alt="Banned"></div>
+        <h1>Аккаунт заблокирован</h1>
+        <div class="reason-box">
+            <div class="reason-label">Причина блокировки</div>
+            <div class="reason-text" id="banReason">Нарушение правил сообщества</div>
+        </div>
+        <div class="reason-box">
+            <div class="reason-label">Заблокирован до</div>
+            <div class="reason-text" id="banUntil">---</div>
+        </div>
+        <div class="admin-info" id="banAdmin">Администратор: system</div>
+        <button class="logout-btn" onclick="logout()">Выйти из аккаунта</button>
+    </div>
+
+    <script>
+        async function logout() {
+            await fetch('api.php?action=logout');
+            window.location.href = 'index.html';
+        }
+        
+        async function loadBanInfo() {
+            const response = await fetch('api.php?action=get_ban_info');
+            const data = await response.json();
+            if (data.banned) {
+                document.getElementById('banReason').innerText = data.reason || 'Нарушение правил сообщества';
+                document.getElementById('banUntil').innerText = data.until || 'Навсегда';
+                document.getElementById('banAdmin').innerHTML = `Администратор: ${data.admin || 'system'}`;
+            } else {
+                window.location.href = 'chats.html';
+            }
+        }
+        
+        loadBanInfo();
+    </script>
+</body>
+</html>

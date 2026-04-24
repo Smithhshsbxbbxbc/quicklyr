@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Quickly — Настройки</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #17212b; min-height: 100vh; }
+        
+        .header { padding: 16px 20px; background: #1e2a36; border-bottom: 1px solid #2b3a47; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 10; }
+        .back-btn { background: none; border: none; color: #3390ec; font-size: 22px; cursor: pointer; padding: 8px; }
+        .header-title { color: white; font-size: 20px; font-weight: 600; }
+        
+        .user-card { padding: 20px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #2b3a47; cursor: pointer; }
+        .user-avatar { width: 56px; height: 56px; border-radius: 50%; background: #3390ec; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 24px; color: white; background-size: cover; background-position: center; }
+        .user-info { flex: 1; }
+        .user-name { color: white; font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+        .user-phone { color: #8e9eae; font-size: 13px; }
+        .arrow-icon { color: #6c7e91; font-size: 14px; }
+        
+        .section { margin-top: 24px; }
+        .section-title { padding: 0 20px 8px 20px; color: #8e9eae; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .settings-item { padding: 12px 20px; display: flex; align-items: center; gap: 16px; cursor: pointer; transition: background 0.2s; border-bottom: 1px solid #2b3a47; }
+        .settings-item:active { background: #263542; }
+        .settings-icon { width: 32px; text-align: center; color: #3390ec; font-size: 18px; }
+        .settings-info { flex: 1; }
+        .settings-label { color: white; font-size: 16px; }
+        .settings-value { color: #8e9eae; font-size: 13px; margin-top: 2px; }
+        .settings-arrow { color: #6c7e91; font-size: 12px; }
+        
+        .diamond-card { padding: 20px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #2b3a47; cursor: pointer; }
+        .diamond-icon { width: 44px; height: 44px; background-image: url('almaz.png'); background-size: contain; background-repeat: no-repeat; background-position: center; }
+        .diamond-info { flex: 1; }
+        .diamond-title { color: white; font-size: 17px; font-weight: 500; }
+        .diamond-balance { color: #8e9eae; font-size: 13px; margin-top: 2px; }
+        
+        /* Toggle Switch */
+        .toggle-switch { width: 50px; height: 28px; background: #2b3a47; border-radius: 28px; position: relative; cursor: pointer; transition: 0.2s; }
+        .toggle-switch.active { background: #3390ec; }
+        .toggle-slider { width: 24px; height: 24px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 3px; transition: 0.2s; }
+        .toggle-switch.active .toggle-slider { left: 23px; }
+        
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #17212b; z-index: 1000; flex-direction: column; }
+        .modal-header { padding: 16px 20px; background: #1e2a36; border-bottom: 1px solid #2b3a47; display: flex; align-items: center; gap: 16px; }
+        .modal-back { background: none; border: none; color: #3390ec; font-size: 22px; cursor: pointer; padding: 8px; }
+        .modal-title { color: white; font-size: 20px; font-weight: 600; }
+        .modal-content { flex: 1; overflow-y: auto; padding: 20px; }
+        
+        /* Session Item */
+        .session-item { padding: 16px; background: #1e2a36; border-radius: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 16px; }
+        .session-icon { width: 44px; height: 44px; background: #263542; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #3390ec; }
+        .session-info { flex: 1; }
+        .session-device { color: white; font-weight: 600; margin-bottom: 4px; }
+        .session-details { color: #8e9eae; font-size: 12px; }
+        .session-current { background: #3390ec; padding: 4px 10px; border-radius: 20px; font-size: 10px; color: white; }
+        .terminate-btn { background: #e53935; border: none; padding: 6px 12px; border-radius: 15px; color: white; cursor: pointer; font-size: 12px; }
+        
+        /* Support Form */
+        .support-form { background: #1e2a36; border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+        .support-form textarea { width: 100%; padding: 12px; background: #17212b; border: 1px solid #2b3a47; border-radius: 12px; color: white; font-size: 15px; outline: none; resize: vertical; font-family: inherit; margin-bottom: 16px; }
+        .support-form textarea:focus { border-color: #3390ec; }
+        
+        /* Language Select */
+        .lang-option { padding: 12px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-bottom: 1px solid #2b3a47; }
+        .lang-option:active { background: #263542; }
+        .lang-option.selected { color: #3390ec; }
+        
+        /* Color Options */
+        .color-options { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+        .color-option { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: 0.2s; }
+        .color-option.selected { border-color: white; transform: scale(1.1); }
+        
+        .btn { background: #3390ec; border: none; padding: 14px; border-radius: 25px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 20px; }
+        .btn-secondary { background: #2b3a47; margin-top: 12px; }
+        .btn-danger { background: #e53935; }
+        
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #1e2a36; }
+        ::-webkit-scrollbar-thumb { background: #2b3a47; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div id="mainSettings">
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='chats.html'"><i class="fas fa-arrow-left"></i></button>
+            <span class="header-title">Настройки</span>
+        </div>
+        
+        <div class="user-card" onclick="location.href='profile.html'">
+            <div class="user-avatar" id="settingsAvatar">Q</div>
+            <div class="user-info">
+                <div class="user-name" id="settingsName">Загрузка...</div>
+                <div class="user-phone" id="settingsEmail">Загрузка...</div>
+            </div>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">QUICKLY DIAMOND</div>
+            <div class="diamond-card" id="diamondCard">
+                <div class="diamond-icon"></div>
+                <div class="diamond-info">
+                    <div class="diamond-title">Quickly Diamond</div>
+                    <div class="diamond-balance" id="diamondBalance">0 алмазов</div>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">НАСТРОЙКИ</div>
+            
+            <div class="settings-item" id="themeSettings">
+                <div class="settings-icon"><i class="fas fa-palette"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">Тема</div>
+                    <div class="settings-value" id="themeValue">Тёмная</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            
+            <div class="settings-item" id="bgSettings">
+                <div class="settings-icon"><i class="fas fa-image"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">Фон чата</div>
+                    <div class="settings-value" id="bgValue">По умолчанию</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            
+            <div class="settings-item" id="privacySettings">
+                <div class="settings-icon"><i class="fas fa-lock"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">Конфиденциальность</div>
+                    <div class="settings-value" id="privacyValue">Последняя активность: Все</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            
+            <div class="settings-item" id="notificationsSettings">
+                <div class="settings-icon"><i class="fas fa-bell"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">Уведомления и звуки</div>
+                    <div class="settings-value" id="notifyValue">Вкл, Звук: По умолчанию</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            
+            <div class="settings-item" id="dataSettings">
+                <div class="settings-icon"><i class="fas fa-database"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">Данные и хранилище</div>
+                    <div class="settings-value" id="dataValue">Моб. данные: Вкл</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            
+            <div class="settings-item" id="powerSettings">
+                <div class="settings-icon"><i class="fas fa-battery-full"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">Энергопотребление</div>
+                    <div class="settings-value" id="powerValue">Фоновая активность: Вкл</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            
+            <div class="settings-item" id="foldersSettings">
+                <div class="settings-icon"><i class="fas fa-folder"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">Папки</div>
+                    <div class="settings-value" id="foldersValue">0 папок</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            
+            <div class="settings-item" id="devicesSettings">
+                <div class="settings-icon"><i class="fas fa-mobile-alt"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">Устройства</div>
+                    <div class="settings-value" id="devicesValue">Текущая сессия</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            
+            <div class="settings-item" id="languageSettings">
+                <div class="settings-icon"><i class="fas fa-globe"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">Язык</div>
+                    <div class="settings-value" id="languageValue">Русский</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">ПОДДЕРЖКА</div>
+            
+            <div class="settings-item" id="supportSettings">
+                <div class="settings-icon"><i class="fas fa-headset"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">Поддержка</div>
+                    <div class="settings-value">Связаться с поддержкой</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            
+            <div class="settings-item" id="faqSettings">
+                <div class="settings-icon"><i class="fas fa-question-circle"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">FAQ и помощь</div>
+                    <div class="settings-value">Часто задаваемые вопросы</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            
+            <div class="settings-item" id="aboutSettings">
+                <div class="settings-icon"><i class="fas fa-info-circle"></i></div>
+                <div class="settings-info">
+                    <div class="settings-label">О приложении</div>
+                    <div class="settings-value">Версия 1.0.0</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+        </div>
+        
+        <div class="settings-item" id="logoutBtn" style="margin-top: 20px; border-bottom: none;">
+            <div class="settings-icon"><i class="fas fa-sign-out-alt" style="color: #ff7a6e;"></i></div>
+            <div class="settings-info">
+                <div class="settings-label" style="color: #ff7a6e;">Выйти</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Quickly Diamond -->
+    <div id="diamondModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeDiamondModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Quickly Diamond</span>
+        </div>
+        <div class="modal-content">
+            <div class="diamond-header" style="text-align: center;">
+                <div class="diamond-large" style="width: 80px; height: 80px; margin: 0 auto 16px; background-image: url('almaz.png'); background-size: contain;"></div>
+                <div class="diamond-balance-large" id="modalDiamondBalance" style="color: white; font-size: 36px; font-weight: 600; text-align: center;">0</div>
+                <div class="diamond-balance-label" style="color: #8e9eae; text-align: center;">ваш баланс</div>
+            </div>
+            <div class="info-text" style="background: #1e2a36; padding: 16px; border-radius: 12px; margin-bottom: 24px;">
+                <p style="color: #8e9eae;">Quickly Diamond — эксклюзивная валюта мессенджера. Дарите алмазы друзьям!</p>
+            </div>
+            <div class="action-buttons" style="display: flex; gap: 12px; margin-bottom: 24px;">
+                <div class="action-btn primary" onclick="openGiftsPage()" style="flex: 1; padding: 14px; background: #3390ec; border: none; border-radius: 12px; color: white; text-align: center;">Подарить алмазы</div>
+                <div class="action-btn" onclick="viewStats()" style="flex: 1; padding: 14px; background: #2b3a47; border: none; border-radius: 12px; color: white; text-align: center;">Статистика</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Тема -->
+    <div id="themeModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeThemeModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Тема</span>
+        </div>
+        <div class="modal-content">
+            <div class="color-options" id="themeOptions">
+                <div class="color-option" data-theme="dark" style="background: #17212b;"></div>
+                <div class="color-option" data-theme="light" style="background: #ffffff;"></div>
+                <div class="color-option" data-theme="blue" style="background: #0a2f6c;"></div>
+                <div class="color-option" data-theme="green" style="background: #0a3d2a;"></div>
+                <div class="color-option" data-theme="purple" style="background: #2a0a3d;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Фон чата -->
+    <div id="bgModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeBgModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Фон чата</span>
+        </div>
+        <div class="modal-content">
+            <div class="color-options" id="bgOptions">
+                <div class="color-option" data-bg="default" style="background: #17212b;"></div>
+                <div class="color-option" data-bg="gradient1" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                <div class="color-option" data-bg="gradient2" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                <div class="color-option" data-bg="gradient3" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Конфиденциальность -->
+    <div id="privacyModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closePrivacyModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Конфиденциальность</span>
+        </div>
+        <div class="modal-content">
+            <div class="settings-item" id="privacySelectItem" style="border-bottom: none;">
+                <div class="settings-info">
+                    <div class="settings-label">Последняя активность</div>
+                    <div class="settings-value" id="privacySelected">Все</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+            <div id="privacyOptions" style="display: none; margin-top: 10px;">
+                <div class="lang-option" data-privacy="everyone">Все</div>
+                <div class="lang-option" data-privacy="contacts">Мои контакты</div>
+                <div class="lang-option" data-privacy="nobody">Никто</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Уведомления -->
+    <div id="notifyModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeNotifyModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Уведомления и звуки</span>
+        </div>
+        <div class="modal-content">
+            <div class="settings-item" style="border-bottom: none;">
+                <div class="settings-info">
+                    <div class="settings-label">Уведомления</div>
+                </div>
+                <div class="toggle-switch" id="notifyToggle"></div>
+            </div>
+            <div class="settings-item" id="soundSelectItem">
+                <div class="settings-info">
+                    <div class="settings-label">Звук уведомлений</div>
+                    <div class="settings-value" id="soundValue">По умолчанию</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Звуки -->
+    <div id="soundModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeSoundModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Звук уведомлений</span>
+        </div>
+        <div class="modal-content">
+            <div class="lang-option" data-sound="default">По умолчанию</div>
+            <div class="lang-option" data-sound="classic">Классический</div>
+            <div class="lang-option" data-sound="modern">Современный</div>
+            <div class="lang-option" data-sound="silent">Тихий</div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Данные и хранилище -->
+    <div id="dataModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeDataModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Данные и хранилище</span>
+        </div>
+        <div class="modal-content">
+            <div class="settings-item" style="border-bottom: none;">
+                <div class="settings-info">
+                    <div class="settings-label">Мобильные данные</div>
+                </div>
+                <div class="toggle-switch" id="mobileDataToggle"></div>
+            </div>
+            <div class="settings-item">
+                <div class="settings-info">
+                    <div class="settings-label">Авто-загрузка медиа</div>
+                    <div class="settings-value" id="autoDownloadValue">Wi-Fi только</div>
+                </div>
+                <i class="fas fa-chevron-right settings-arrow" id="autoDownloadBtn"></i>
+            </div>
+            <button class="btn-secondary" onclick="clearCache()" style="margin-top: 20px;">Очистить кэш</button>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Авто-загрузка -->
+    <div id="autoDownloadModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeAutoDownloadModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Авто-загрузка медиа</span>
+        </div>
+        <div class="modal-content">
+            <div class="lang-option" data-download="wifi">Wi-Fi только</div>
+            <div class="lang-option" data-download="mobile">Мобильные данные</div>
+            <div class="lang-option" data-download="never">Никогда</div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Энергопотребление -->
+    <div id="powerModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closePowerModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Энергопотребление</span>
+        </div>
+        <div class="modal-content">
+            <div class="settings-item" style="border-bottom: none;">
+                <div class="settings-info">
+                    <div class="settings-label">Фоновая активность</div>
+                </div>
+                <div class="toggle-switch" id="powerToggle"></div>
+            </div>
+            <div class="settings-item">
+                <div class="settings-info">
+                    <div class="settings-label">Экономия заряда</div>
+                </div>
+                <div class="toggle-switch" id="batterySaverToggle"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Папки -->
+    <div id="foldersModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeFoldersModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Папки</span>
+        </div>
+        <div class="modal-content">
+            <div id="foldersList"></div>
+            <button class="btn" id="addFolderBtn" style="margin-top: 20px;">Создать папку</button>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Устройства -->
+    <div id="devicesModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeDevicesModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Устройства</span>
+        </div>
+        <div class="modal-content" id="sessionsList">
+            <div style="text-align: center; color: #8e9eae; padding: 20px;">Загрузка сессий...</div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Язык -->
+    <div id="languageModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeLanguageModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Язык</span>
+        </div>
+        <div class="modal-content">
+            <div class="lang-option" data-lang="ru">Русский</div>
+            <div class="lang-option" data-lang="en">English</div>
+            <div class="lang-option" data-lang="es">Español</div>
+            <div class="lang-option" data-lang="de">Deutsch</div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно Поддержка -->
+    <div id="supportModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeSupportModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">Поддержка</span>
+        </div>
+        <div class="modal-content">
+            <div class="support-form">
+                <textarea id="supportMessage" rows="5" placeholder="Опишите вашу проблему..."></textarea>
+                <button class="btn" onclick="sendSupport()">Отправить</button>
+            </div>
+            <div class="info-text" style="background: #1e2a36; padding: 16px; border-radius: 12px;">
+                <p style="color: #8e9eae;"><i class="fas fa-envelope"></i> Email: quickly@kristiman.online </p>
+                <p style="color: #8e9eae; margin-top: 8px;"><i class="fab fa-telegram"></i> Telegram: @kristiman</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно FAQ -->
+    <div id="faqModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeFaqModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">FAQ и помощь</span>
+        </div>
+        <div class="modal-content">
+            <div class="settings-item" style="border-bottom: none;">
+                <div class="settings-info">
+                    <div class="settings-label">Как создать аккаунт?</div>
+                    <div class="settings-value">Введите email, получите код, создайте пароль</div>
+                </div>
+            </div>
+            <div class="settings-item" style="border-bottom: none;">
+                <div class="settings-info">
+                    <div class="settings-label">Как отправить подарок?</div>
+                    <div class="settings-value">Перейдите в раздел "Подарки" в настройках</div>
+                </div>
+            </div>
+            <div class="settings-item" style="border-bottom: none;">
+                <div class="settings-info">
+                    <div class="settings-label">Как изменить аватар?</div>
+                    <div class="settings-value">В профиле нажмите на фото</div>
+                </div>
+            </div>
+            <div class="settings-item" style="border-bottom: none;">
+                <div class="settings-info">
+                    <div class="settings-label">Как заблокировать пользователя?</div>
+                    <div class="settings-value">В чате нажмите на меню пользователя</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно О приложении -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-header">
+            <button class="modal-back" onclick="closeAboutModal()"><i class="fas fa-arrow-left"></i></button>
+            <span class="modal-title">О приложении</span>
+        </div>
+        <div class="modal-content" style="text-align: center;">
+            <div class="logo" style="width: 80px; height: 80px; margin: 0 auto 20px; background-image: url('https://kristiman.online/tg/avatarkac.png'); background-size: cover; border-radius: 50%;"></div>
+            <h3 style="color: white;">Quickly Messenger</h3>
+            <p style="color: #8e9eae; margin-top: 10px;">Версия 1.0.0</p>
+            <p style="color: #8e9eae; margin-top: 10px;">© 2024 Quickly. Все права защищены.</p>
+            <p style="color: #8e9eae; margin-top: 10px;">Быстрый и безопасный мессенджер</p>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let diamondBalance = 0;
+        
+        function applyTheme(theme) {
+            const colors = {
+                dark: { bg: '#17212b', card: '#1e2a36', border: '#2b3a47' },
+                light: { bg: '#ffffff', card: '#f0f2f5', border: '#e0e0e0' },
+                blue: { bg: '#0a2f6c', card: '#0e3a7d', border: '#1a4a8a' },
+                green: { bg: '#0a3d2a', card: '#0e4a35', border: '#1a5a45' },
+                purple: { bg: '#2a0a3d', card: '#350e4a', border: '#451a5a' }
+            };
+            const c = colors[theme] || colors.dark;
+            document.body.style.backgroundColor = c.bg;
+            document.querySelectorAll('.header, .modal-header, .user-card, .settings-item, .diamond-card, .info-text, .support-form, .session-item').forEach(el => {
+                if (el) el.style.backgroundColor = c.card;
+            });
+            localStorage.setItem('quickly_theme', theme);
+        }
+        
+        function applyChatBackground(bg) {
+            localStorage.setItem('quickly_bg', bg);
+            const gradients = {
+                default: '#17212b',
+                gradient1: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                gradient2: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                gradient3: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+            };
+            if (document.querySelector('.messages-container')) {
+                document.querySelector('.messages-container').style.background = gradients[bg] || gradients.default;
+            }
+        }
+        
+        async function api(action, data = {}) {
+            let url = `api.php?action=${action}`;
+            let options = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
+            if (data && Object.keys(data).length) options.body = JSON.stringify(data);
+            const res = await fetch(url, options);
+            return res.json();
+        }
+        
+        async function loadUser() {
+            const data = await api('get_user');
+            if (data.success && data.user) {
+                currentUser = data.user;
+                const name = currentUser.full_name || currentUser.email.split('@')[0];
+                document.getElementById('settingsName').innerText = name;
+                document.getElementById('settingsEmail').innerText = currentUser.email;
+                if (currentUser.avatar) {
+                    document.getElementById('settingsAvatar').style.backgroundImage = `url('${currentUser.avatar}')`;
+                    document.getElementById('settingsAvatar').innerHTML = '';
+                } else {
+                    document.getElementById('settingsAvatar').style.backgroundImage = '';
+                    document.getElementById('settingsAvatar').innerHTML = name.charAt(0).toUpperCase();
+                }
+            }
+        }
+        
+        async function loadDiamondBalance() {
+            const data = await api('get_diamonds');
+            if (data.success) {
+                diamondBalance = data.balance;
+                document.getElementById('diamondBalance').innerText = diamondBalance + ' алмазов';
+                document.getElementById('modalDiamondBalance').innerText = diamondBalance;
+            }
+        }
+        
+        async function loadSessions() {
+            const data = await api('get_sessions');
+            const container = document.getElementById('sessionsList');
+            if (!data.sessions || data.sessions.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #8e9eae; padding: 20px;">Нет активных сессий</div>';
+                return;
+            }
+            container.innerHTML = data.sessions.map(session => `
+                <div class="session-item">
+                    <div class="session-icon"><i class="fas fa-${session.device_type === 'mobile' ? 'mobile-alt' : 'laptop'}"></i></div>
+                    <div class="session-info">
+                        <div class="session-device">${session.device_name || 'Неизвестное устройство'}</div>
+                        <div class="session-details">${session.ip_address || 'IP не указан'} • ${new Date(session.last_activity).toLocaleString()}</div>
+                    </div>
+                    ${session.is_current ? '<span class="session-current">Текущая</span>' : `<button class="terminate-btn" onclick="terminateSession(${session.id})">Завершить</button>`}
+                </div>
+            `).join('');
+        }
+        
+        async function terminateSession(sessionId) {
+            if (confirm('Завершить эту сессию?')) {
+                await api('terminate_session', { session_id: sessionId });
+                loadSessions();
+            }
+        }
+        
+        async function sendSupport() {
+            const message = document.getElementById('supportMessage').value;
+            if (!message.trim()) {
+                alert('Введите сообщение');
+                return;
+            }
+            const result = await api('send_support', { message: message });
+            if (result.success) {
+                alert('Сообщение отправлено! Мы ответим вам в ближайшее время.');
+                document.getElementById('supportMessage').value = '';
+                closeSupportModal();
+            } else {
+                alert('Ошибка отправки');
+            }
+        }
+        
+        function openGiftsPage() { window.location.href = 'gifts.html'; }
+        function viewStats() { alert(`Всего алмазов: ${diamondBalance}\nПолучено: 0\nОтправлено подарков: 0`); }
+        function clearCache() { localStorage.clear(); alert('Кэш очищен'); }
+        
+        // Modal functions
+        function openDiamondModal() { document.getElementById('diamondModal').style.display = 'flex'; }
+        function closeDiamondModal() { document.getElementById('diamondModal').style.display = 'none'; }
+        function openThemeModal() { document.getElementById('themeModal').style.display = 'flex'; }
+        function closeThemeModal() { document.getElementById('themeModal').style.display = 'none'; }
+        function openBgModal() { document.getElementById('bgModal').style.display = 'flex'; }
+        function closeBgModal() { document.getElementById('bgModal').style.display = 'none'; }
+        function openPrivacyModal() { document.getElementById('privacyModal').style.display = 'flex'; }
+        function closePrivacyModal() { document.getElementById('privacyModal').style.display = 'none'; }
+        function openNotifyModal() { document.getElementById('notifyModal').style.display = 'flex'; }
+        function closeNotifyModal() { document.getElementById('notifyModal').style.display = 'none'; }
+        function openSoundModal() { document.getElementById('soundModal').style.display = 'flex'; }
+        function closeSoundModal() { document.getElementById('soundModal').style.display = 'none'; }
+        function openDataModal() { document.getElementById('dataModal').style.display = 'flex'; }
+        function closeDataModal() { document.getElementById('dataModal').style.display = 'none'; }
+        function openAutoDownloadModal() { document.getElementById('autoDownloadModal').style.display = 'flex'; }
+        function closeAutoDownloadModal() { document.getElementById('autoDownloadModal').style.display = 'none'; }
+        function openPowerModal() { document.getElementById('powerModal').style.display = 'flex'; }
+        function closePowerModal() { document.getElementById('powerModal').style.display = 'none'; }
+        function openFoldersModal() { document.getElementById('foldersModal').style.display = 'flex'; loadFoldersList(); }
+        function closeFoldersModal() { document.getElementById('foldersModal').style.display = 'none'; }
+        function openDevicesModal() { document.getElementById('devicesModal').style.display = 'flex'; loadSessions(); }
+        function closeDevicesModal() { document.getElementById('devicesModal').style.display = 'none'; }
+        function openLanguageModal() { document.getElementById('languageModal').style.display = 'flex'; }
+        function closeLanguageModal() { document.getElementById('languageModal').style.display = 'none'; }
+        function openSupportModal() { document.getElementById('supportModal').style.display = 'flex'; }
+        function closeSupportModal() { document.getElementById('supportModal').style.display = 'none'; }
+        function openFaqModal() { document.getElementById('faqModal').style.display = 'flex'; }
+        function closeFaqModal() { document.getElementById('faqModal').style.display = 'none'; }
+        function openAboutModal() { document.getElementById('aboutModal').style.display = 'flex'; }
+        function closeAboutModal() { document.getElementById('aboutModal').style.display = 'none'; }
+        
+        function loadFoldersList() {
+            const folders = JSON.parse(localStorage.getItem('quickly_folders') || '[]');
+            const container = document.getElementById('foldersList');
+            container.innerHTML = folders.map((folder, index) => `
+                <div class="settings-item" style="border-bottom: none;">
+                    <div class="settings-icon"><i class="fas fa-folder"></i></div>
+                    <div class="settings-info">
+                        <div class="settings-label">${escapeHtml(folder.name)}</div>
+                        <div class="settings-value">${folder.chats.length} чатов</div>
+                    </div>
+                    <i class="fas fa-trash-alt" style="color: #ff7a6e; cursor: pointer;" onclick="deleteFolder(${index})"></i>
+                </div>
+            `).join('');
+            document.getElementById('foldersValue').innerText = `${folders.length} папок`;
+        }
+        
+        function deleteFolder(index) {
+            const folders = JSON.parse(localStorage.getItem('quickly_folders') || '[]');
+            folders.splice(index, 1);
+            localStorage.setItem('quickly_folders', JSON.stringify(folders));
+            loadFoldersList();
+        }
+        
+        document.getElementById('addFolderBtn').onclick = () => {
+            const name = prompt('Введите название папки:');
+            if (name) {
+                const folders = JSON.parse(localStorage.getItem('quickly_folders') || '[]');
+                folders.push({ name: name, chats: [] });
+                localStorage.setItem('quickly_folders', JSON.stringify(folders));
+                loadFoldersList();
+            }
+        };
+        
+        async function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                await api('logout');
+                window.location.href = 'index.html';
+            }
+        }
+        
+        function escapeHtml(t) { if (!t) return ''; const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+        
+        // Event listeners
+        document.getElementById('diamondCard').onclick = openDiamondModal;
+        document.getElementById('themeSettings').onclick = openThemeModal;
+        document.getElementById('bgSettings').onclick = openBgModal;
+        document.getElementById('privacySettings').onclick = openPrivacyModal;
+        document.getElementById('notificationsSettings').onclick = openNotifyModal;
+        document.getElementById('dataSettings').onclick = openDataModal;
+        document.getElementById('powerSettings').onclick = openPowerModal;
+        document.getElementById('foldersSettings').onclick = openFoldersModal;
+        document.getElementById('devicesSettings').onclick = openDevicesModal;
+        document.getElementById('languageSettings').onclick = openLanguageModal;
+        document.getElementById('supportSettings').onclick = openSupportModal;
+        document.getElementById('faqSettings').onclick = openFaqModal;
+        document.getElementById('aboutSettings').onclick = openAboutModal;
+        document.getElementById('soundSelectItem').onclick = openSoundModal;
+        document.getElementById('autoDownloadBtn').onclick = openAutoDownloadModal;
+        document.getElementById('logoutBtn').onclick = logout;
+        document.getElementById('privacySelectItem').onclick = () => {
+            const opts = document.getElementById('privacyOptions');
+            opts.style.display = opts.style.display === 'none' ? 'block' : 'none';
+        };
+        
+        // Theme options
+        document.querySelectorAll('#themeOptions .color-option').forEach(opt => {
+            opt.onclick = () => {
+                const theme = opt.dataset.theme;
+                applyTheme(theme);
+                document.getElementById('themeValue').innerText = theme === 'dark' ? 'Тёмная' : theme === 'light' ? 'Светлая' : theme === 'blue' ? 'Синяя' : theme === 'green' ? 'Зелёная' : 'Фиолетовая';
+                closeThemeModal();
+            };
+        });
+        
+        // Background options
+        document.querySelectorAll('#bgOptions .color-option').forEach(opt => {
+            opt.onclick = () => {
+                const bg = opt.dataset.bg;
+                applyChatBackground(bg);
+                document.getElementById('bgValue').innerText = bg === 'default' ? 'По умолчанию' : bg === 'gradient1' ? 'Закат' : bg === 'gradient2' ? 'Розовый' : 'Океан';
+                closeBgModal();
+            };
+        });
+        
+        // Privacy options
+        document.querySelectorAll('#privacyOptions .lang-option').forEach(opt => {
+            opt.onclick = () => {
+                const privacy = opt.dataset.privacy;
+                const privacyText = { everyone: 'Все', contacts: 'Мои контакты', nobody: 'Никто' };
+                document.getElementById('privacyValue').innerText = `Последняя активность: ${privacyText[privacy]}`;
+                document.getElementById('privacySelected').innerText = privacyText[privacy];
+                localStorage.setItem('quickly_privacy', privacy);
+                closePrivacyModal();
+            };
+        });
+        
+        // Notifications toggle
+        const notifyToggle = document.getElementById('notifyToggle');
+        notifyToggle.onclick = () => {
+            notifyToggle.classList.toggle('active');
+            localStorage.setItem('quickly_notifications', notifyToggle.classList.contains('active'));
+            document.getElementById('notifyValue').innerText = `${notifyToggle.classList.contains('active') ? 'Вкл' : 'Выкл'}, Звук: ${localStorage.getItem('quickly_sound') === 'default' ? 'По умолчанию' : localStorage.getItem('quickly_sound') === 'classic' ? 'Классический' : localStorage.getItem('quickly_sound') === 'modern' ? 'Современный' : 'По умолчанию'}`;
+        };
+        
+        // Sound options
+        document.querySelectorAll('#soundModal .lang-option').forEach(opt => {
+            opt.onclick = () => {
+                const sound = opt.dataset.sound;
+                const soundText = { default: 'По умолчанию', classic: 'Классический', modern: 'Современный', silent: 'Тихий' };
+                document.getElementById('soundValue').innerText = soundText[sound];
+                localStorage.setItem('quickly_sound', sound);
+                document.getElementById('notifyValue').innerText = `${notifyToggle.classList.contains('active') ? 'Вкл' : 'Выкл'}, Звук: ${soundText[sound]}`;
+                closeSoundModal();
+            };
+        });
+        
+        // Mobile data toggle
+        const mobileDataToggle = document.getElementById('mobileDataToggle');
+        mobileDataToggle.onclick = () => {
+            mobileDataToggle.classList.toggle('active');
+            localStorage.setItem('quickly_mobile_data', mobileDataToggle.classList.contains('active'));
+            document.getElementById('dataValue').innerText = `Моб. данные: ${mobileDataToggle.classList.contains('active') ? 'Вкл' : 'Выкл'}`;
+        };
+        
+        // Auto-download options
+        document.querySelectorAll('#autoDownloadModal .lang-option').forEach(opt => {
+            opt.onclick = () => {
+                const download = opt.dataset.download;
+                const downloadText = { wifi: 'Wi-Fi только', mobile: 'Мобильные данные', never: 'Никогда' };
+                document.getElementById('autoDownloadValue').innerText = downloadText[download];
+                localStorage.setItem('quickly_auto_download', download);
+                closeAutoDownloadModal();
+            };
+        });
+        
+        // Power toggles
+        const powerToggle = document.getElementById('powerToggle');
+        powerToggle.onclick = () => {
+            powerToggle.classList.toggle('active');
+            localStorage.setItem('quickly_background_activity', powerToggle.classList.contains('active'));
+            document.getElementById('powerValue').innerText = `Фоновая активность: ${powerToggle.classList.contains('active') ? 'Вкл' : 'Выкл'}`;
+        };
+        const batterySaverToggle = document.getElementById('batterySaverToggle');
+        batterySaverToggle.onclick = () => batterySaverToggle.classList.toggle('active');
+        
+        // Language options
+        document.querySelectorAll('#languageModal .lang-option').forEach(opt => {
+            opt.onclick = () => {
+                const lang = opt.dataset.lang;
+                const langText = { ru: 'Русский', en: 'English', es: 'Español', de: 'Deutsch' };
+                document.getElementById('languageValue').innerText = langText[lang];
+                localStorage.setItem('quickly_lang', lang);
+                closeLanguageModal();
+            };
+        });
+        
+        // Load saved settings
+        const savedTheme = localStorage.getItem('quickly_theme') || 'dark';
+        applyTheme(savedTheme);
+        document.getElementById('themeValue').innerText = savedTheme === 'dark' ? 'Тёмная' : savedTheme === 'light' ? 'Светлая' : savedTheme === 'blue' ? 'Синяя' : savedTheme === 'green' ? 'Зелёная' : 'Фиолетовая';
+        
+        const savedBg = localStorage.getItem('quickly_bg') || 'default';
+        document.getElementById('bgValue').innerText = savedBg === 'default' ? 'По умолчанию' : savedBg === 'gradient1' ? 'Закат' : savedBg === 'gradient2' ? 'Розовый' : 'Океан';
+        
+        const savedPrivacy = localStorage.getItem('quickly_privacy') || 'everyone';
+        const privacyText = { everyone: 'Все', contacts: 'Мои контакты', nobody: 'Никто' };
+        document.getElementById('privacyValue').innerText = `Последняя активность: ${privacyText[savedPrivacy]}`;
+        
+        const savedNotifications = localStorage.getItem('quickly_notifications') !== 'false';
+        notifyToggle.classList.toggle('active', savedNotifications);
+        
+        const savedSound = localStorage.getItem('quickly_sound') || 'default';
+        const soundText = { default: 'По умолчанию', classic: 'Классический', modern: 'Современный', silent: 'Тихий' };
+        document.getElementById('soundValue').innerText = soundText[savedSound];
+        document.getElementById('notifyValue').innerText = `${savedNotifications ? 'Вкл' : 'Выкл'}, Звук: ${soundText[savedSound]}`;
+        
+        const savedMobileData = localStorage.getItem('quickly_mobile_data') !== 'false';
+        mobileDataToggle.classList.toggle('active', savedMobileData);
+        document.getElementById('dataValue').innerText = `Моб. данные: ${savedMobileData ? 'Вкл' : 'Выкл'}`;
+        
+        const savedAutoDownload = localStorage.getItem('quickly_auto_download') || 'wifi';
+        const downloadText = { wifi: 'Wi-Fi только', mobile: 'Мобильные данные', never: 'Никогда' };
+        document.getElementById('autoDownloadValue').innerText = downloadText[savedAutoDownload];
+        
+        const savedBackgroundActivity = localStorage.getItem('quickly_background_activity') !== 'false';
+        powerToggle.classList.toggle('active', savedBackgroundActivity);
+        document.getElementById('powerValue').innerText = `Фоновая активность: ${savedBackgroundActivity ? 'Вкл' : 'Выкл'}`;
+        
+        const savedLang = localStorage.getItem('quickly_lang') || 'ru';
+        const langText = { ru: 'Русский', en: 'English', es: 'Español', de: 'Deutsch' };
+        document.getElementById('languageValue').innerText = langText[savedLang];
+        
+        loadUser();
+        loadDiamondBalance();
+    </script>
+</body>
+</html>

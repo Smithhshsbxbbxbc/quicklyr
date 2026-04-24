@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>В разработке — Quickly</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #17212b;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .development-card {
+            background: #1e2a36;
+            border-radius: 32px;
+            padding: 48px 32px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+            border: 1px solid #2b3a47;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .dev-icon {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 24px;
+            background: rgba(51, 144, 236, 0.12);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .dev-icon i {
+            font-size: 55px;
+            color: #3390ec;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .gear-icon {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: #1e2a36;
+            border-radius: 50%;
+            padding: 5px;
+        }
+        
+        .gear-icon i {
+            font-size: 22px;
+            color: #ffd700;
+            animation: spin 4s linear infinite;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            background: rgba(51, 144, 236, 0.2);
+            border: 1px solid #3390ec;
+            border-radius: 50px;
+            padding: 6px 16px;
+            margin-bottom: 20px;
+        }
+        
+        .status-badge span {
+            color: #3390ec;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        .message {
+            color: #8e9eae;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+        
+        .progress-section {
+            margin: 28px 0;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            color: #8e9eae;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        
+        .progress-bar {
+            background: #17212b;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #3390ec, #7acf8e);
+            width: 65%;
+            height: 100%;
+            border-radius: 10px;
+            animation: fadeIn 1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shine 1.5s infinite;
+        }
+        
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        .features-list {
+            background: #17212b;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 28px;
+            text-align: left;
+        }
+        
+        .features-title {
+            color: #ffd700;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #2b3a47;
+        }
+        
+        .feature-item:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-item i {
+            width: 24px;
+            font-size: 16px;
+        }
+        
+        .feature-item .fa-check-circle {
+            color: #7acf8e;
+        }
+        
+        .feature-item .fa-spinner {
+            color: #ffd700;
+        }
+        
+        .feature-item .fa-clock {
+            color: #ff9800;
+        }
+        
+        .feature-name {
+            flex: 1;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .feature-status {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        
+        .feature-status.done {
+            background: rgba(122, 207, 142, 0.2);
+            color: #7acf8e;
+        }
+        
+        .feature-status.progress {
+            background: rgba(255, 152, 0, 0.2);
+            color: #ff9800;
+        }
+        
+        .feature-status.soon {
+            background: rgba(51, 144, 236, 0.2);
+            color: #3390ec;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #3390ec;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+        
+        .btn-secondary {
+            background: #2b3a47;
+            margin-top: 12px;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #3390ec;
+            margin-top: 12px;
+        }
+        
+        .footer-note {
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid #2b3a47;
+            color: #6c7e91;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 480px) {
+            .development-card {
+                padding: 32px 24px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .dev-icon {
+                width: 85px;
+                height: 85px;
+            }
+            .dev-icon i {
+                font-size: 42px;
+            }
+            .gear-icon i {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="development-card">
+        <div class="dev-icon">
+            <i class="fas fa-code"></i>
+            <div class="gear-icon">
+                <i class="fas fa-cog"></i>
+            </div>
+        </div>
+        
+        <div class="status-badge">
+            <span><i class="fas fa-hourglass-half"></i> СТАДИЯ РАЗРАБОТКИ</span>
+        </div>
+        
+        <h1>Скоро здесь появится</h1>
+        
+        <div class="message">
+            Мы активно работаем над этим разделом. Совсем скоро здесь будет что-то интересное!
+        </div>
+        
+        <div class="progress-section">
+            <div class="progress-label">
+                <span>Прогресс разработки</span>
+                <span>65%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 65%"></div>
+            </div>
+        </div>
+        
+        <div class="features-list">
+            <div class="features-title">
+                <i class="fas fa-list-check"></i> Что планируется
+            </div>
+            
+            <div class="feature-item">
+                <i class="fas fa-check-circle"></i>
+                <span class="feature-name">Поддержка пользователей 24/7</span>
+                <span class="feature-status done">Готово</span>
+            </div>
+            
+            <div class="feature-item">
+                <i class="fas fa-spinner fa-pulse"></i>
+                <span class="feature-name">Чат с оператором в реальном времени</span>
+                <span class="feature-status progress">В работе</span>
+            </div>
+            
+            <div class="feature-item">
+                <i class="fas fa-spinner fa-pulse"></i>
+                <span class="feature-name">База знаний и FAQ</span>
+                <span class="feature-status progress">В работе</span>
+            </div>
+            
+            <div class="feature-item">
+                <i class="fas fa-clock"></i>
+                <span class="feature-name">Система тикетов</span>
+                <span class="feature-status soon">Скоро</span>
+            </div>
+            
+            <div class="feature-item">
+                <i class="fas fa-clock"></i>
+                <span class="feature-name">Автоматические ответы (AI)</span>
+                <span class="feature-status soon">Скоро</span>
+            </div>
+        </div>
+        
+        <button class="btn" onclick="notifyMe()">
+            <i class="fas fa-bell"></i> Сообщить о запуске
+        </button>
+        
+        <button class="btn btn-secondary" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i> Вернуться назад
+        </button>
+        
+        <button class="btn btn-outline" onclick="contactSupport()">
+            <i class="fas fa-envelope"></i> Связаться с поддержкой сейчас
+        </button>
+        
+        <div class="footer-note">
+            <i class="fas fa-rocket"></i> Следите за обновлениями!
+        </div>
+    </div>
+
+    <script>
+        function goBack() {
+            if (document.referrer) {
+                window.location.href = document.referrer;
+            } else {
+                window.location.href = 'chats.html';
+            }
+        }
+        
+        function notifyMe() {
+            if (Notification.permission === "granted") {
+                showNotification();
+            } else if (Notification.permission !== "denied") {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        showNotification();
+                    }
+                });
+            }
+            alert('Спасибо! Мы сообщим вам, когда раздел будет готов.');
+        }
+        
+        function showNotification() {
+            new Notification("Quickly", {
+                body: "Спасибо за интерес! Мы сообщим о запуске.",
+                icon: "https://kristiman.online/tg/avatarkac.png"
+            });
+        }
+        
+        function contactSupport() {
+            window.location.href = "mailto:quickly@kristiman.online";
+        }
+    </script>
+</body>
+</html>

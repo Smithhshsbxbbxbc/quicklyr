@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Quickly — Подарки</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #17212b; min-height: 100vh; }
+        
+        .header { padding: 16px 20px; background: #1e2a36; border-bottom: 1px solid #2b3a47; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 10; }
+        .back-btn { background: none; border: none; color: #3390ec; font-size: 22px; cursor: pointer; padding: 8px; }
+        .header-title { color: white; font-size: 20px; font-weight: 600; }
+        
+        .balance-card { background: #1e2a36; margin: 20px; padding: 16px 20px; border-radius: 16px; display: flex; align-items: center; gap: 16px; }
+        .diamond-icon { width: 44px; height: 44px; background-image: url('almaz.png'); background-size: contain; background-repeat: no-repeat; background-position: center; }
+        .balance-info { flex: 1; }
+        .balance-label { color: #8e9eae; font-size: 13px; }
+        .balance-value { color: white; font-size: 28px; font-weight: 600; }
+        
+        .tabs { display: flex; gap: 8px; padding: 0 20px; margin-bottom: 16px; }
+        .tab-btn { padding: 8px 20px; background: #263542; border: none; border-radius: 25px; color: #8e9eae; cursor: pointer; transition: 0.2s; font-size: 14px; }
+        .tab-btn.active { background: #3390ec; color: white; }
+        
+        .gifts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; padding: 20px; }
+        .gift-card { background: #1e2a36; border-radius: 20px; padding: 20px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .gift-card:active { transform: scale(0.98); background: #263542; }
+        .gift-animation { width: 100px; height: 100px; margin: 0 auto 12px; }
+        .gift-name { color: white; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .gift-price { color: #ffd700; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .nft-badge { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #1e2a36; font-size: 10px; padding: 2px 8px; border-radius: 12px; font-weight: bold; }
+        
+        .my-gifts-list { padding: 20px; }
+        .my-gift-item { background: #1e2a36; border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 16px; }
+        .my-gift-animation { width: 60px; height: 60px; }
+        .my-gift-info { flex: 1; }
+        .my-gift-name { color: white; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .my-gift-from { color: #8e9eae; font-size: 12px; margin-top: 4px; }
+        .my-gift-date { color: #6c7e91; font-size: 11px; margin-top: 4px; }
+        .gift-actions { display: flex; gap: 8px; }
+        .gift-btn { background: #263542; border: none; padding: 8px 16px; border-radius: 20px; color: white; font-size: 12px; cursor: pointer; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: #1e2a36; border-radius: 28px; width: 90%; max-width: 400px; padding: 24px; text-align: center; }
+        .modal-content h3 { color: white; margin-bottom: 16px; }
+        .modal-gift-animation { width: 120px; height: 120px; margin: 0 auto 20px; }
+        .search-input { width: 100%; padding: 12px 16px; background: #17212b; border: 1px solid #2b3a47; border-radius: 25px; color: white; font-size: 15px; outline: none; margin-bottom: 20px; }
+        .search-results { max-height: 300px; overflow-y: auto; }
+        .user-result { padding: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-bottom: 1px solid #2b3a47; transition: background 0.2s; }
+        .user-result:active { background: #263542; }
+        .user-avatar { width: 44px; height: 44px; border-radius: 50%; background: #3390ec; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; background-size: cover; }
+        .user-info { flex: 1; text-align: left; }
+        .user-name { color: white; font-weight: 500; }
+        .user-username { color: #8e9eae; font-size: 12px; }
+        
+        .self-gift-btn { background: #3390ec; color: white; border: none; padding: 12px; border-radius: 25px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; margin-bottom: 16px; }
+        
+        textarea { width: 100%; padding: 12px; background: #17212b; border: 1px solid #2b3a47; border-radius: 16px; color: white; font-size: 14px; outline: none; margin-bottom: 16px; resize: vertical; font-family: inherit; }
+        
+        .btn { background: #3390ec; border: none; padding: 12px 24px; border-radius: 25px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; }
+        .btn-secondary { background: #2b3a47; margin-top: 12px; }
+        .btn-cancel { background: #2b3a47; border: none; padding: 12px 24px; border-radius: 25px; color: #8e9eae; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 12px; }
+        
+        .success-message { background: rgba(43,154,71,0.15); border: 1px solid #7acf8e; border-radius: 12px; padding: 12px; margin: 16px; color: #7acf8e; text-align: center; display: none; }
+        .error-message { background: rgba(229,57,53,0.15); border: 1px solid #ff7a6e; border-radius: 12px; padding: 12px; margin: 16px; color: #ff7a6e; text-align: center; display: none; }
+        
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #1e2a36; }
+        ::-webkit-scrollbar-thumb { background: #2b3a47; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='settings.html'"><i class="fas fa-arrow-left"></i></button>
+        <span class="header-title">Подарки</span>
+    </div>
+    
+    <div class="balance-card">
+        <div class="diamond-icon"></div>
+        <div class="balance-info">
+            <div class="balance-label">Ваш баланс</div>
+            <div class="balance-value" id="balanceValue">0</div>
+        </div>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="shop">Магазин</button>
+        <button class="tab-btn" data-tab="my">Мои подарки</button>
+    </div>
+    
+    <div id="shop-tab" class="tab-content">
+        <div class="gifts-grid" id="giftsGrid"></div>
+    </div>
+    
+    <div id="my-tab" class="tab-content" style="display: none;">
+        <div class="my-gifts-list" id="myGiftsList"></div>
+    </div>
+    
+    <div id="successMessage" class="success-message">
+        <i class="fas fa-check-circle"></i> Подарок успешно отправлен!
+    </div>
+    <div id="errorMessage" class="error-message">
+        <i class="fas fa-exclamation-circle"></i> <span id="errorText"></span>
+    </div>
+    
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <h3>Выберите получателя</h3>
+            <button class="self-gift-btn" onclick="selectSelf()">🎁 Отправить себе</button>
+            <input type="text" id="searchUser" class="search-input" placeholder="Поиск по username...">
+            <div id="searchResults" class="search-results"></div>
+            <button class="btn-cancel" onclick="closeUserModal()">Отмена</button>
+        </div>
+    </div>
+    
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <h3>Сообщение к подарку</h3>
+            <textarea id="giftMessage" rows="3" placeholder="Ваше сообщение..."></textarea>
+            <button class="btn" onclick="sendGiftConfirm()">Отправить подарок</button>
+            <button class="btn-cancel" onclick="closeMessageModal()">Отмена</button>
+        </div>
+    </div>
+    
+    <div id="giftInfoModal" class="modal">
+        <div class="modal-content">
+            <div id="infoGiftAnimation" class="modal-gift-animation"></div>
+            <h3 id="infoGiftName"></h3>
+            <p id="infoGiftFrom" style="color: #8e9eae; margin-bottom: 16px;"></p>
+            <p id="infoGiftMessage" style="color: white; margin-bottom: 20px;"></p>
+            <button class="btn" onclick="hideGift()" id="hideGiftBtn">Скрыть из профиля</button>
+            <button class="btn-secondary" onclick="sellGift()" id="sellGiftBtn">Продать за 70%</button>
+            <button class="btn-cancel" onclick="closeGiftInfoModal()" style="margin-top: 12px;">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let diamondBalance = 0;
+        let selectedGift = null;
+        let selectedUser = null;
+        let currentGiftId = null;
+        let isSelfGift = false;
+        let searchTimeout = null;
+        
+        function createLottiePlayer(containerId, animationUrl, size = '100px') {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+            const player = document.createElement('lottie-player');
+            player.setAttribute('src', animationUrl);
+            player.setAttribute('background', 'transparent');
+            player.setAttribute('speed', '1');
+            player.setAttribute('style', `width: ${size}; height: ${size}; margin: 0 auto;`);
+            player.setAttribute('autoplay', '');
+            player.setAttribute('loop', '');
+            container.appendChild(player);
+            return player;
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            document.getElementById('errorText').innerText = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => { errorDiv.style.display = 'none'; }, 4000);
+        }
+        
+        function showSuccess() {
+            const msgDiv = document.getElementById('successMessage');
+            msgDiv.style.display = 'block';
+            setTimeout(() => { msgDiv.style.display = 'none'; }, 3000);
+        }
+        
+        async function api(action, data = {}) {
+            try {
+                let url = `api.php?action=${action}`;
+                let options = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
+                if (data && Object.keys(data).length) options.body = JSON.stringify(data);
+                const res = await fetch(url, options);
+                const text = await res.text();
+                try {
+                    return JSON.parse(text);
+                } catch(e) {
+                    console.error('JSON parse error:', text);
+                    return { error: true, message: 'Server error' };
+                }
+            } catch(e) {
+                console.error('API error:', e);
+                return { error: true, message: e.message };
+            }
+        }
+        
+        async function loadUser() {
+            const data = await api('get_user');
+            if (data.success && data.user) {
+                currentUser = data.user;
+                diamondBalance = currentUser.diamonds || 0;
+                document.getElementById('balanceValue').innerText = diamondBalance;
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+        
+        async function loadGifts() {
+            const gifts = await api('get_gifts');
+            if (gifts.error) {
+                showError('Ошибка загрузки подарков');
+                return;
+            }
+            const container = document.getElementById('giftsGrid');
+            container.innerHTML = '';
+            
+            for (const gift of gifts) {
+                const card = document.createElement('div');
+                card.className = 'gift-card';
+                card.setAttribute('data-gift-id', gift.id);
+                card.setAttribute('data-gift-name', gift.name);
+                card.setAttribute('data-gift-price', gift.price);
+                card.setAttribute('data-gift-animation', gift.animation_url);
+                
+                const animDiv = document.createElement('div');
+                animDiv.className = 'gift-animation';
+                animDiv.id = `gift_anim_${gift.id}`;
+                
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'gift-name';
+                // NFT бейдж ТОЛЬКО если nft == 1
+                if (gift.nft == 1) {
+                    nameDiv.innerHTML = `${escapeHtml(gift.name)} <span class="nft-badge">NFT</span>`;
+                } else {
+                    nameDiv.innerText = gift.name;
+                }
+                
+                const priceDiv = document.createElement('div');
+                priceDiv.className = 'gift-price';
+                priceDiv.innerHTML = `<img src="almaz.png" style="width: 16px; height: 16px;"> ${gift.price}`;
+                
+                card.appendChild(animDiv);
+                card.appendChild(nameDiv);
+                card.appendChild(priceDiv);
+                
+                card.onclick = () => {
+                    if (diamondBalance < gift.price) {
+                        showError(`Недостаточно алмазов! Нужно ${gift.price}, у вас ${diamondBalance}`);
+                        return;
+                    }
+                    selectedGift = {
+                        id: gift.id,
+                        name: gift.name,
+                        price: gift.price,
+                        animation: gift.animation_url,
+                        nft: gift.nft
+                    };
+                    isSelfGift = false;
+                    openUserModal();
+                };
+                
+                container.appendChild(card);
+                
+                setTimeout(() => {
+                    createLottiePlayer(`gift_anim_${gift.id}`, gift.animation_url, '100px');
+                }, 100);
+            }
+        }
+        
+        async function loadMyGifts() {
+            const gifts = await api('get_user_gifts');
+            if (gifts.error) {
+                showError('Ошибка загрузки подарков');
+                return;
+            }
+            const container = document.getElementById('myGiftsList');
+            if (gifts.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #8e9eae; padding: 40px;">У вас пока нет подарков</div>';
+                return;
+            }
+            container.innerHTML = '';
+            
+            for (const gift of gifts) {
+                const item = document.createElement('div');
+                item.className = 'my-gift-item';
+                item.setAttribute('data-gift-id', gift.id);
+                
+                const animDiv = document.createElement('div');
+                animDiv.className = 'my-gift-animation';
+                animDiv.id = `my_gift_anim_${gift.id}`;
+                
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'my-gift-info';
+                
+                // NFT бейдж ТОЛЬКО если nft == 1
+                if (gift.nft == 1) {
+                    infoDiv.innerHTML = `
+                        <div class="my-gift-name">${escapeHtml(gift.name)} <span class="nft-badge">NFT</span></div>
+                        <div class="my-gift-from">От: ${escapeHtml(gift.from_name)}</div>
+                        <div class="my-gift-date">${new Date(gift.created_at).toLocaleDateString()}</div>
+                    `;
+                } else {
+                    infoDiv.innerHTML = `
+                        <div class="my-gift-name">${escapeHtml(gift.name)}</div>
+                        <div class="my-gift-from">От: ${escapeHtml(gift.from_name)}</div>
+                        <div class="my-gift-date">${new Date(gift.created_at).toLocaleDateString()}</div>
+                    `;
+                }
+                
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'gift-actions';
+                actionsDiv.innerHTML = `
+                    <button class="gift-btn" onclick="showGiftInfo(${gift.id}, '${escapeHtml(gift.name)}', '${escapeHtml(gift.from_name)}', '${escapeHtml(gift.message || '')}', '${gift.animation_url}', ${gift.nft || 0})"><i class="fas fa-eye"></i></button>
+                `;
+                
+                item.appendChild(animDiv);
+                item.appendChild(infoDiv);
+                item.appendChild(actionsDiv);
+                container.appendChild(item);
+                
+                setTimeout(() => {
+                    createLottiePlayer(`my_gift_anim_${gift.id}`, gift.animation_url, '60px');
+                }, 100);
+            }
+        }
+        
+        function showGiftInfo(id, name, fromName, message, animationUrl, isNft) {
+            currentGiftId = id;
+            if (isNft == 1) {
+                document.getElementById('infoGiftName').innerHTML = `${escapeHtml(name)} <span class="nft-badge">NFT</span>`;
+            } else {
+                document.getElementById('infoGiftName').innerHTML = escapeHtml(name);
+            }
+            document.getElementById('infoGiftFrom').innerHTML = `От: ${escapeHtml(fromName)}`;
+            document.getElementById('infoGiftMessage').innerHTML = message || 'Без сообщения';
+            
+            const animContainer = document.getElementById('infoGiftAnimation');
+            animContainer.innerHTML = '';
+            const player = document.createElement('lottie-player');
+            player.setAttribute('src', animationUrl);
+            player.setAttribute('background', 'transparent');
+            player.setAttribute('speed', '1');
+            player.setAttribute('style', 'width: 120px; height: 120px; margin: 0 auto;');
+            player.setAttribute('autoplay', '');
+            player.setAttribute('loop', '');
+            animContainer.appendChild(player);
+            
+            document.getElementById('giftInfoModal').style.display = 'flex';
+        }
+        
+        async function hideGift() {
+            if (confirm('Скрыть этот подарок из профиля?')) {
+                await api('hide_gift', { gift_id: currentGiftId });
+                closeGiftInfoModal();
+                loadMyGifts();
+            }
+        }
+        
+        async function sellGift() {
+            if (confirm('Продать этот подарок? Вы получите 70% от его стоимости.')) {
+                const result = await api('sell_gift', { gift_id: currentGiftId });
+                if (result.success) {
+                    showSuccess();
+                    await loadUser();
+                    await loadMyGifts();
+                    document.getElementById('balanceValue').innerText = diamondBalance;
+                } else {
+                    showError(result.message || 'Ошибка продажи');
+                }
+            }
+        }
+        
+        function closeGiftInfoModal() {
+            document.getElementById('giftInfoModal').style.display = 'none';
+        }
+        
+        async function searchUsers() {
+            const query = document.getElementById('searchUser').value.trim();
+            const resultsDiv = document.getElementById('searchResults');
+            
+            if (!query) {
+                resultsDiv.innerHTML = '<div style="text-align: center; color: #8e9eae; padding: 20px;">Введите username для поиска</div>';
+                return;
+            }
+            
+            const users = await api(`search_users&q=${encodeURIComponent(query)}`);
+            if (users.error) {
+                resultsDiv.innerHTML = '<div style="text-align: center; color: #8e9eae; padding: 20px;">Ошибка поиска</div>';
+                return;
+            }
+            
+            if (users.length === 0) {
+                resultsDiv.innerHTML = '<div style="text-align: center; color: #8e9eae; padding: 20px;">Пользователи не найдены</div>';
+                return;
+            }
+            
+            resultsDiv.innerHTML = '';
+            for (const user of users) {
+                if (user.username === currentUser?.username) continue;
+                const div = document.createElement('div');
+                div.className = 'user-result';
+                div.setAttribute('data-username', user.username);
+                div.setAttribute('data-name', user.full_name || user.username);
+                
+                let avatarHtml = '';
+                if (user.avatar) {
+                    avatarHtml = `<div class="user-avatar" style="background-image: url('${user.avatar}'); background-size: cover;"></div>`;
+                } else {
+                    avatarHtml = `<div class="user-avatar">${(user.full_name || 'U').charAt(0).toUpperCase()}</div>`;
+                }
+                
+                div.innerHTML = `
+                    ${avatarHtml}
+                    <div class="user-info">
+                        <div class="user-name">${escapeHtml(user.full_name || user.username)}</div>
+                        <div class="user-username">@${escapeHtml(user.username)}</div>
+                    </div>
+                `;
+                
+                div.onclick = () => {
+                    selectedUser = {
+                        username: user.username,
+                        name: user.full_name || user.username
+                    };
+                    isSelfGift = false;
+                    closeUserModal();
+                    openMessageModal();
+                };
+                
+                resultsDiv.appendChild(div);
+            }
+        }
+        
+        function selectSelf() {
+            selectedUser = {
+                username: currentUser.username,
+                name: currentUser.full_name || currentUser.username
+            };
+            isSelfGift = true;
+            closeUserModal();
+            openMessageModal();
+        }
+        
+        function openUserModal() {
+            document.getElementById('userModal').style.display = 'flex';
+            document.getElementById('searchUser').value = '';
+            document.getElementById('searchResults').innerHTML = '';
+            setTimeout(() => document.getElementById('searchUser').focus(), 100);
+        }
+        
+        function closeUserModal() {
+            document.getElementById('userModal').style.display = 'none';
+        }
+        
+        function openMessageModal() {
+            document.getElementById('messageModal').style.display = 'flex';
+            document.getElementById('giftMessage').value = '';
+        }
+        
+        function closeMessageModal() {
+            document.getElementById('messageModal').style.display = 'none';
+        }
+        
+        async function sendGiftConfirm() {
+            const message = document.getElementById('giftMessage').value;
+            
+            const result = await api('send_gift', {
+                gift_id: selectedGift.id,
+                to_username: selectedUser.username,
+                message: message
+            });
+            
+            if (result.success) {
+                closeMessageModal();
+                showSuccess();
+                await loadUser();
+                document.getElementById('balanceValue').innerText = diamondBalance;
+                
+                if (document.querySelector('.tab-btn.active').dataset.tab === 'my') {
+                    loadMyGifts();
+                }
+            } else {
+                showError(result.message || 'Ошибка отправки подарка');
+            }
+        }
+        
+        document.getElementById('searchUser').addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(searchUsers, 300);
+        });
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('shop-tab').style.display = btn.dataset.tab === 'shop' ? 'block' : 'none';
+                document.getElementById('my-tab').style.display = btn.dataset.tab === 'my' ? 'block' : 'none';
+                if (btn.dataset.tab === 'my') loadMyGifts();
+            };
+        });
+        
+        function escapeHtml(t) { if (!t) return ''; const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+        
+        async function init() {
+            await loadUser();
+            await loadGifts();
+        }
+        
+        init();
+    </script>
+</body>
+</html>

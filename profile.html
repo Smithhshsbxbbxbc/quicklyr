@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Quickly — Профиль</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #17212b; min-height: 100vh; }
+        
+        .header { padding: 16px 20px; background: #1e2a36; border-bottom: 1px solid #2b3a47; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 10; }
+        .back-btn { background: none; border: none; color: #3390ec; font-size: 22px; cursor: pointer; padding: 8px; }
+        .header-title { color: white; font-size: 20px; font-weight: 600; }
+        
+        .profile-header { text-align: center; padding: 30px 20px; position: relative; }
+        .avatar { width: 100px; height: 100px; border-radius: 50%; background: #3390ec; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; color: white; background-size: cover; background-position: center; position: relative; cursor: pointer; }
+        .avatar-overlay { position: absolute; bottom: 5px; right: calc(50% - 50px); background: #3390ec; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: white; font-size: 14px; border: 2px solid #1e2a36; }
+        
+        /* Контейнер для имени с галочками */
+        .name-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        
+        /* Премиум бейдж (перед именем) */
+        .premium-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .premium-badge:hover {
+            transform: scale(1.05);
+        }
+        .premium-badge svg {
+            width: 24px;
+            height: 24px;
+        }
+        
+        /* Верификация бейдж (после имени) */
+        .verify-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .verify-badge:hover {
+            transform: scale(1.05);
+        }
+        .verify-badge svg {
+            width: 22px;
+            height: 22px;
+        }
+        
+        /* Анимация алмаза */
+        .almaz-icon {
+            opacity: 0;
+            animation: fadeIn 0.6s forwards ease-in-out;
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        .name-text {
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .username { color: #8e9eae; font-size: 15px; margin-bottom: 16px; }
+        .bio { color: #8e9eae; font-size: 14px; margin-bottom: 20px; max-width: 300px; margin-left: auto; margin-right: auto; }
+        
+        .stats { display: flex; justify-content: center; gap: 40px; padding: 20px; border-top: 1px solid #2b3a47; border-bottom: 1px solid #2b3a47; margin-bottom: 20px; }
+        .stat { text-align: center; }
+        .stat-value { color: white; font-size: 20px; font-weight: 600; }
+        .stat-label { color: #8e9eae; font-size: 12px; margin-top: 4px; }
+        
+        .section { padding: 0 20px; margin-bottom: 24px; }
+        .section-title { color: #8e9eae; font-size: 13px; text-transform: uppercase; margin-bottom: 12px; }
+        
+        .info-item { background: #1e2a36; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+        .info-label { color: #8e9eae; font-size: 12px; margin-bottom: 4px; }
+        .info-value { color: white; font-size: 16px; word-break: break-all; }
+        
+        .nft-section { margin-top: 24px; }
+        .nft-title { color: #ffd700; font-size: 14px; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        
+        .nft-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+        .nft-item { border-radius: 20px; padding: 16px; text-align: center; cursor: pointer; transition: 0.3s; position: relative; overflow: hidden; background: #1e2a36; }
+        
+        .nft-pattern-crown { background: linear-gradient(135deg, #1a0a2e, #0f0a1e); position: relative; }
+        .nft-pattern-crown::before { content: '👑'; position: absolute; font-size: 50px; color: rgba(255,215,0,0.15); bottom: 5px; right: 5px; }
+        .nft-pattern-star { background: linear-gradient(135deg, #0a1a2e, #0a0a1e); position: relative; }
+        .nft-pattern-star::before { content: '⭐'; position: absolute; font-size: 45px; color: rgba(255,215,0,0.15); top: 5px; left: 5px; }
+        .nft-pattern-heart { background: linear-gradient(135deg, #2e0a1a, #1e0a0a); position: relative; }
+        .nft-pattern-heart::before { content: '❤️'; position: absolute; font-size: 45px; color: rgba(255,100,100,0.15); bottom: 5px; right: 5px; }
+        .nft-pattern-question { background: repeating-linear-gradient(45deg, #0a2e1a, #0a2e1a 20px, #0a3e2a 20px, #0a3e2a 40px); position: relative; }
+        .nft-pattern-question::before { content: '?'; position: absolute; font-size: 60px; color: rgba(255,215,0,0.1); top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .nft-pattern-diamond { background: radial-gradient(circle at 20% 30%, #2e1a0a, #1a0a0a); position: relative; }
+        .nft-pattern-diamond::before { content: '💎'; position: absolute; font-size: 40px; color: rgba(0,255,200,0.15); top: 10px; right: 10px; }
+        .nft-pattern-circle { background: repeating-linear-gradient(90deg, #0a2e2e, #0a2e2e 15px, #0a3e3e 15px, #0a3e3e 30px); }
+        .nft-pattern-square { background: repeating-linear-gradient(135deg, #2e2e0a, #2e2e0a 25px, #1e1e0a 25px, #1e1e0a 50px); }
+        .nft-pattern-triangle { background: linear-gradient(145deg, #1a1a2e, #0a0a1e); position: relative; }
+        .nft-pattern-triangle::before { content: '▲'; position: absolute; font-size: 50px; color: rgba(0,255,200,0.1); bottom: 5px; left: 5px; }
+        .nft-pattern-infinity { background: repeating-linear-gradient(0deg, #2e0a2e, #2e0a2e 20px, #1e0a1e 20px, #1e0a1e 40px); }
+        .nft-pattern-lightning { background: linear-gradient(135deg, #1a2e0a, #0a1e0a); position: relative; }
+        .nft-pattern-lightning::before { content: '⚡'; position: absolute; font-size: 45px; color: rgba(255,215,0,0.15); top: 50%; right: 10px; transform: translateY(-50%); }
+        .nft-pattern-moon { background: radial-gradient(circle at 80% 20%, #2e2e3e, #1a1a2e); position: relative; }
+        .nft-pattern-moon::before { content: '🌙'; position: absolute; font-size: 40px; color: rgba(255,255,200,0.15); top: 10px; left: 10px; }
+        .nft-pattern-sun { background: radial-gradient(circle at 20% 80%, #3e3e2e, #2e2e1a); position: relative; }
+        .nft-pattern-sun::before { content: '☀️'; position: absolute; font-size: 45px; color: rgba(255,200,0,0.15); bottom: 10px; right: 10px; }
+        .nft-pattern-flower { background: repeating-linear-gradient(45deg, #2e1a2e, #2e1a2e 15px, #1e0a1e 15px, #1e0a1e 30px); position: relative; }
+        .nft-pattern-flower::before { content: '🌸'; position: absolute; font-size: 40px; color: rgba(255,100,150,0.15); top: 5px; right: 5px; }
+        .nft-pattern-clover { background: repeating-linear-gradient(135deg, #1a2e1a, #1a2e1a 20px, #0a1e0a 20px, #0a1e0a 40px); position: relative; }
+        .nft-pattern-clover::before { content: '🍀'; position: absolute; font-size: 45px; color: rgba(100,255,100,0.15); bottom: 5px; left: 5px; }
+        .nft-pattern-spade { background: linear-gradient(145deg, #2e2e2e, #1a1a1a); position: relative; }
+        .nft-pattern-spade::before { content: '♠️'; position: absolute; font-size: 45px; color: rgba(255,255,255,0.1); top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        
+        .nft-animation { width: 80px; height: 80px; margin: 0 auto 8px; position: relative; z-index: 1; }
+        .nft-name { color: white; font-weight: 600; font-size: 13px; margin-bottom: 4px; position: relative; z-index: 1; }
+        .nft-serial { font-size: 11px; font-family: monospace; margin-top: 6px; padding: 4px 8px; border-radius: 20px; display: inline-block; background: rgba(0,0,0,0.6); color: #ffd700; letter-spacing: 1px; position: relative; z-index: 1; }
+        
+        .gifts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+        .gift-item { background: #1e2a36; border-radius: 16px; padding: 12px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .gift-item:active { background: #263542; }
+        .gift-animation { width: 70px; height: 70px; margin: 0 auto 8px; }
+        .gift-name { color: white; font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+        .gift-from { color: #8e9eae; font-size: 10px; }
+        
+        .action-btn { background: #3390ec; border: none; padding: 14px; border-radius: 50px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: #1e2a36; border-radius: 28px; width: 90%; max-width: 400px; padding: 32px; text-align: center; position: relative; }
+        .modal-content h3 { color: white; margin-bottom: 16px; }
+        .modal-gift-animation { width: 150px; height: 150px; margin: 0 auto 20px; }
+        .modal-nft-serial { font-size: 14px; font-family: monospace; margin-top: 10px; padding: 6px 12px; border-radius: 25px; display: inline-block; background: rgba(0,0,0,0.5); color: #ffd700; }
+        .modal-btn { background: #3390ec; border: none; padding: 12px; border-radius: 25px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 16px; }
+        .modal-btn-secondary { background: #2b3a47; margin-top: 12px; }
+        
+        .loading { text-align: center; color: #8e9eae; padding: 50px; }
+        .loading i { font-size: 40px; margin-bottom: 15px; display: block; }
+        
+        input, textarea { width: 100%; padding: 12px; background: #17212b; border: 1px solid #2b3a47; border-radius: 12px; color: white; font-size: 14px; margin-bottom: 12px; outline: none; }
+        input:focus, textarea:focus { border-color: #3390ec; }
+        
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #1e2a36; }
+        ::-webkit-scrollbar-thumb { background: #2b3a47; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i></button>
+        <span class="header-title">Профиль</span>
+    </div>
+    
+    <div id="profileContent">
+        <div class="loading"><i class="fas fa-spinner fa-pulse"></i> Загрузка профиля...</div>
+    </div>
+    
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3>Редактировать профиль</h3>
+            <input type="text" id="editName" placeholder="Имя">
+            <input type="text" id="editUsername" placeholder="Username">
+            <textarea id="editBio" rows="3" placeholder="О себе"></textarea>
+            <button class="modal-btn" onclick="saveProfile()">Сохранить</button>
+            <button class="modal-btn modal-btn-secondary" onclick="closeEditModal()">Отмена</button>
+        </div>
+    </div>
+    
+    <div id="nftModal" class="modal">
+        <div class="modal-content">
+            <div id="nftModalAnimation" class="modal-gift-animation"></div>
+            <h3 id="nftModalName"></h3>
+            <p id="nftModalFrom" style="color: #8e9eae; margin: 8px 0;"></p>
+            <div id="nftModalSerial" class="modal-nft-serial"></div>
+            <p id="nftModalMessage" style="color: white; margin: 16px 0;"></p>
+            <button class="modal-btn" onclick="closeNftModal()">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const profileUsername = urlParams.get('username');
+        let profileData = null;
+        let isOwner = false;
+        
+        function goBack() {
+            const referrer = document.referrer;
+            if (referrer.includes('chats.html') || referrer.includes('chat.html')) {
+                window.location.href = referrer;
+            } else {
+                window.location.href = 'chats.html';
+            }
+        }
+        
+        function createLottiePlayer(containerId, animationUrl, size = '70px', autoplay = true, loop = false) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+            const player = document.createElement('lottie-player');
+            player.setAttribute('src', animationUrl);
+            player.setAttribute('background', 'transparent');
+            player.setAttribute('speed', '1');
+            player.setAttribute('style', `width: ${size}; height: ${size}; margin: 0 auto;`);
+            if (autoplay) player.setAttribute('autoplay', '');
+            if (loop) player.setAttribute('loop', '');
+            container.appendChild(player);
+            return player;
+        }
+        
+        function getNftPatternClass(pattern) {
+            const patterns = {
+                'crown': 'nft-pattern-crown',
+                'star': 'nft-pattern-star',
+                'heart': 'nft-pattern-heart',
+                'question': 'nft-pattern-question',
+                'diamond': 'nft-pattern-diamond',
+                'circle': 'nft-pattern-circle',
+                'square': 'nft-pattern-square',
+                'triangle': 'nft-pattern-triangle',
+                'infinity': 'nft-pattern-infinity',
+                'lightning': 'nft-pattern-lightning',
+                'moon': 'nft-pattern-moon',
+                'sun': 'nft-pattern-sun',
+                'flower': 'nft-pattern-flower',
+                'clover': 'nft-pattern-clover',
+                'spade': 'nft-pattern-spade'
+            };
+            return patterns[pattern] || 'nft-pattern-crown';
+        }
+        
+        async function apiCall(action, data = {}, isGet = false) {
+            try {
+                let url = `api.php?action=${action}`;
+                if (isGet && data) {
+                    url += '&' + new URLSearchParams(data).toString();
+                }
+                let options = { method: isGet ? 'GET' : 'POST' };
+                if (!isGet && data) {
+                    options.headers = { 'Content-Type': 'application/json' };
+                    options.body = JSON.stringify(data);
+                }
+                const res = await fetch(url, options);
+                const text = await res.text();
+                try {
+                    return JSON.parse(text);
+                } catch(e) {
+                    console.error('JSON parse error:', text);
+                    return { error: true };
+                }
+            } catch(e) {
+                console.error('API error:', e);
+                return { error: true };
+            }
+        }
+        
+        async function loadProfile() {
+            let data;
+            
+            if (profileUsername) {
+                data = await apiCall('get_user_by_username', { username: profileUsername }, true);
+                if (data.error) {
+                    document.getElementById('profileContent').innerHTML = `
+                        <div style="text-align: center; padding: 50px;">
+                            <i class="fas fa-user-slash" style="font-size: 50px; color: #8e9eae; margin-bottom: 20px; display: block;"></i>
+                            <h3 style="color: white;">Пользователь не найден</h3>
+                            <button class="action-btn" style="margin-top: 30px; max-width: 250px; margin-left: auto; margin-right: auto;" onclick="window.location.href='chats.html'">Вернуться в чаты</button>
+                        </div>
+                    `;
+                    return;
+                }
+                profileData = data;
+                isOwner = false;
+            } else {
+                const userData = await apiCall('get_user');
+                if (userData.success && userData.user) {
+                    profileData = userData.user;
+                    isOwner = true;
+                } else {
+                    window.location.href = 'index.html';
+                    return;
+                }
+            }
+            
+            renderProfile();
+            setupButtons();
+            loadGifts();
+        }
+        
+        function renderProfile() {
+            if (!profileData) return;
+            
+            const name = profileData.full_name || profileData.username;
+            
+            // Премиум бейдж (перед именем)
+            let premiumHtml = '';
+            if (profileData.premium == 1) {
+                premiumHtml = `
+                    <div class="premium-badge" title="Премиум статус">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#FFD700" d="M12,2L15,8.5L22,9.5L17,14L18.5,21L12,17.5L5.5,21L7,14L2,9.5L9,8.5L12,2Z"/>
+                            <image class="almaz-icon" href="https://kristiman.online/almaz.png" x="6" y="6" width="12" height="12"/>
+                        </svg>
+                    </div>
+                `;
+            }
+            
+            // Верификация бейдж (после имени)
+            let verifyHtml = '';
+            if (profileData.verify == 1) {
+                verifyHtml = `
+                    <div class="verify-badge" title="Верифицированный аккаунт">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#007FFF" d="M22.5,12c0,1.2-1.1,2.1-1.3,3.2c-0.3,1.1,0.2,2.4-0.4,3.3s-2,1-2.9,1.7s-1.3,2.2-2.4,2.6s-2.3-0.4-3.5-0.4s-2.4,0.8-3.5,0.4s-1.5-1.9-2.4-2.6s-2.3-0.8-2.9-1.7s-0.1-2.2-0.4-3.3S1.5,13.2,1.5,12s1.1-2.1,1.3-3.2c0.3-1.1-0.2-2.4,0.4-3.3s2-1,2.9-1.7S7.4,1.6,8.5,1.2S10.8,1.6,12,1.6s2.4-0.8,3.5-0.4s1.5,1.9,2.4,2.6s2.3,0.8,2.9,1.7s0.1,2.2,0.4,3.3S22.5,10.8,22.5,12z"/>
+                            <path d="M8 12.5L10.5 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('profileContent').innerHTML = `
+                <div class="profile-header">
+                    <div class="avatar" id="avatar" style="${profileData.avatar ? `background-image: url('${profileData.avatar}'); background-size: cover;` : ''}">${!profileData.avatar ? (profileData.full_name || profileData.username).charAt(0).toUpperCase() : ''}</div>
+                    ${isOwner ? '<div id="avatarOverlay" class="avatar-overlay"><i class="fas fa-camera"></i></div>' : ''}
+                    <input type="file" id="avatarInput" style="display:none" accept="image/*">
+                    <div class="name-container">
+                        ${premiumHtml}
+                        <span class="name-text">${escapeHtml(name)}</span>
+                        ${verifyHtml}
+                    </div>
+                    <div class="username" id="profileUsername">@${escapeHtml(profileData.username)}</div>
+                    <div class="bio" id="profileBio">${escapeHtml(profileData.bio || 'Нет информации')}</div>
+                    <button class="action-btn" id="actionBtn">${isOwner ? '<i class="fas fa-pen"></i> Редактировать профиль' : '<i class="fas fa-paper-plane"></i> Написать сообщение'}</button>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat"><div class="stat-value">${profileData.diamonds || 0}</div><div class="stat-label">Алмазы</div></div>
+                    <div class="stat"><div class="stat-value" id="giftsCount">0</div><div class="stat-label">Подарков</div></div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Информация</div>
+                    <div class="info-item"><div class="info-label">Имя пользователя</div><div class="info-value">@${escapeHtml(profileData.username)}</div></div>
+                    <div class="info-item"><div class="info-label">ID</div><div class="info-value">${profileData.id}</div></div>
+                    <div class="info-item"><div class="info-label">Дата регистрации</div><div class="info-value">${profileData.created_at ? new Date(profileData.created_at).toLocaleDateString('ru-RU') : '—'}</div></div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Подарки</div>
+                    <div class="gifts-grid" id="giftsGrid"><div class="loading"><i class="fas fa-spinner fa-pulse"></i> Загрузка подарков...</div></div>
+                </div>
+                
+                <div class="nft-section">
+                    <div class="nft-title"><i class="fas fa-crown"></i> NFT коллекция</div>
+                    <div class="nft-grid" id="nftGrid"><div class="loading"><i class="fas fa-spinner fa-pulse"></i> Загрузка NFT...</div></div>
+                </div>
+            `;
+        }
+        
+        function setupButtons() {
+            if (isOwner) {
+                const avatarOverlay = document.getElementById('avatarOverlay');
+                if (avatarOverlay) avatarOverlay.onclick = (e) => { e.stopPropagation(); document.getElementById('avatarInput').click(); };
+                document.getElementById('avatar').style.cursor = 'pointer';
+                document.getElementById('avatar').onclick = () => document.getElementById('avatarInput').click();
+                document.getElementById('avatarInput').onchange = uploadAvatar;
+                document.getElementById('actionBtn').onclick = () => openEditModal();
+            } else if (profileData && profileData.username) {
+                document.getElementById('actionBtn').onclick = () => window.location.href = `chat.html?username=${profileData.username}`;
+            }
+        }
+        
+        async function uploadAvatar(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('avatar', file);
+            const res = await fetch('api.php?action=upload_avatar', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) location.reload();
+            else alert('Ошибка загрузки');
+        }
+        
+        async function loadGifts() {
+            try {
+                let gifts = [];
+                if (isOwner) {
+                    gifts = await apiCall('get_user_gifts');
+                } else if (profileData && profileData.id) {
+                    gifts = await apiCall('get_user_gifts_public', { user_id: profileData.id }, true);
+                }
+                
+                if (!gifts || gifts.error) gifts = [];
+                
+                const regularGifts = gifts.filter(g => !g.nft);
+                const nftGifts = gifts.filter(g => g.nft);
+                
+                const container = document.getElementById('giftsGrid');
+                if (regularGifts.length === 0) {
+                    container.innerHTML = '<div style="color: #8e9eae; text-align: center; padding: 40px;"><i class="fas fa-gift" style="font-size: 40px; margin-bottom: 15px; display: block;"></i>Нет подарков</div>';
+                } else {
+                    container.innerHTML = '';
+                    for (const gift of regularGifts) {
+                        const giftDiv = document.createElement('div');
+                        giftDiv.className = 'gift-item';
+                        const animDiv = document.createElement('div');
+                        animDiv.className = 'gift-animation';
+                        animDiv.id = `gift_anim_${gift.id}`;
+                        giftDiv.appendChild(animDiv);
+                        const nameDiv = document.createElement('div');
+                        nameDiv.className = 'gift-name';
+                        nameDiv.innerText = gift.name;
+                        giftDiv.appendChild(nameDiv);
+                        const fromDiv = document.createElement('div');
+                        fromDiv.className = 'gift-from';
+                        fromDiv.innerText = `От: ${gift.from_name}`;
+                        giftDiv.appendChild(fromDiv);
+                        giftDiv.onclick = () => showGiftInfo(gift.name, gift.from_name, gift.message || '', gift.animation_url);
+                        container.appendChild(giftDiv);
+                        setTimeout(() => createLottiePlayer(`gift_anim_${gift.id}`, gift.animation_url, '70px', true, false), 100);
+                    }
+                }
+                document.getElementById('giftsCount').innerText = regularGifts.length;
+                
+                const nftContainer = document.getElementById('nftGrid');
+                if (nftGifts.length === 0) {
+                    nftContainer.innerHTML = '<div style="color: #8e9eae; text-align: center; padding: 40px;"><i class="fas fa-crown" style="font-size: 40px; margin-bottom: 15px; display: block;"></i>Нет NFT подарков</div>';
+                } else {
+                    nftContainer.innerHTML = '';
+                    for (const gift of nftGifts) {
+                        const patternClass = getNftPatternClass(gift.nft_pattern);
+                        const nftDiv = document.createElement('div');
+                        nftDiv.className = `nft-item ${patternClass}`;
+                        if (gift.nft_color) {
+                            nftDiv.style.border = `2px solid ${gift.nft_color}`;
+                        }
+                        const animDiv = document.createElement('div');
+                        animDiv.className = 'nft-animation';
+                        animDiv.id = `nft_anim_${gift.id}`;
+                        nftDiv.appendChild(animDiv);
+                        const nameDiv = document.createElement('div');
+                        nameDiv.className = 'nft-name';
+                        nameDiv.innerText = gift.name;
+                        nftDiv.appendChild(nameDiv);
+                        const serialDiv = document.createElement('div');
+                        serialDiv.className = 'nft-serial';
+                        serialDiv.innerText = gift.nft_serial || `#${gift.gift_id}${gift.id.toString().padStart(4, '0')}`;
+                        nftDiv.appendChild(serialDiv);
+                        nftDiv.onclick = () => showNftInfo(gift);
+                        nftContainer.appendChild(nftDiv);
+                        setTimeout(() => createLottiePlayer(`nft_anim_${gift.id}`, gift.animation_url, '80px', true, true), 100);
+                    }
+                }
+            } catch(e) { console.error(e); }
+        }
+        
+        function showGiftInfo(name, fromName, message, animationUrl) {
+            const animContainer = document.getElementById('nftModalAnimation');
+            animContainer.innerHTML = '';
+            const player = document.createElement('lottie-player');
+            player.setAttribute('src', animationUrl);
+            player.setAttribute('background', 'transparent');
+            player.setAttribute('speed', '1');
+            player.setAttribute('style', 'width: 120px; height: 120px; margin: 0 auto;');
+            player.setAttribute('autoplay', '');
+            player.setAttribute('loop', 'false');
+            animContainer.appendChild(player);
+            document.getElementById('nftModalName').innerText = name;
+            document.getElementById('nftModalFrom').innerHTML = `От: ${fromName}`;
+            document.getElementById('nftModalSerial').style.display = 'none';
+            document.getElementById('nftModalMessage').innerHTML = message || 'Без сообщения';
+            document.getElementById('nftModal').style.display = 'flex';
+        }
+        
+        function showNftInfo(gift) {
+            const animContainer = document.getElementById('nftModalAnimation');
+            animContainer.innerHTML = '';
+            const player = document.createElement('lottie-player');
+            player.setAttribute('src', gift.animation_url);
+            player.setAttribute('background', 'transparent');
+            player.setAttribute('speed', '1');
+            player.setAttribute('style', 'width: 150px; height: 150px; margin: 0 auto;');
+            player.setAttribute('autoplay', '');
+            player.setAttribute('loop', 'true');
+            animContainer.appendChild(player);
+            document.getElementById('nftModalName').innerText = gift.name;
+            document.getElementById('nftModalFrom').innerHTML = `От: ${gift.from_name || 'System'}`;
+            document.getElementById('nftModalSerial').style.display = 'block';
+            document.getElementById('nftModalSerial').innerHTML = gift.nft_serial || `#${gift.gift_id}${gift.id.toString().padStart(4, '0')}`;
+            document.getElementById('nftModalMessage').innerHTML = gift.message || 'Уникальный NFT подарок';
+            document.getElementById('nftModal').style.display = 'flex';
+        }
+        
+        function closeNftModal() { document.getElementById('nftModal').style.display = 'none'; }
+        
+        function openEditModal() {
+            if (!isOwner || !profileData) return;
+            document.getElementById('editName').value = profileData.full_name || '';
+            document.getElementById('editUsername').value = profileData.username || '';
+            document.getElementById('editBio').value = profileData.bio || '';
+            document.getElementById('editModal').style.display = 'flex';
+        }
+        
+        function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
+        
+        async function saveProfile() {
+            const fullName = document.getElementById('editName').value;
+            const username = document.getElementById('editUsername').value;
+            const bio = document.getElementById('editBio').value;
+            if (!username) { alert('Username не может быть пустым'); return; }
+            const result = await apiCall('update_profile', { full_name: fullName, username: username, bio: bio });
+            if (result.success) { closeEditModal(); alert('Профиль обновлён!'); loadProfile(); }
+            else alert(result.message || 'Ошибка сохранения');
+        }
+        
+        function escapeHtml(t) { if (!t) return ''; const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+        
+        loadProfile();
+    </script>
+</body>
+</html>

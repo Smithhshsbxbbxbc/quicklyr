@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Quickly — Чаты</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #17212b; height: 100vh; overflow: hidden; }
+        
+        .container { width: 100%; height: 100%; display: flex; flex-direction: column; background: #1e2a36; }
+        .header { padding: 12px 16px; background: #1e2a36; border-bottom: 1px solid #2b3a47; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .user-info { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .user-avatar { width: 44px; height: 44px; border-radius: 50%; background: #3390ec; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 18px; color: white; background-size: cover; background-position: center; }
+        .user-name { color: white; font-weight: 600; font-size: 16px; }
+        
+        .pixel-btn { 
+            background: none; 
+            border: none; 
+            cursor: pointer; 
+            padding: 6px; 
+            border-radius: 12px; 
+            transition: 0.2s; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            margin-left: 8px;
+        }
+        .pixel-btn:active { transform: scale(0.95); background: #263542; }
+        .pixel-btn img { width: 32px; height: 32px; display: block; }
+        .menu-btn { background: none; border: none; color: #8e9eae; font-size: 22px; cursor: pointer; padding: 8px; }
+        
+        .search-box { padding: 12px 16px; border-bottom: 1px solid #2b3a47; flex-shrink: 0; }
+        .search-wrapper { position: relative; }
+        .search-input { width: 100%; padding: 12px 16px 12px 44px; background: #17212b; border: 1px solid #2b3a47; border-radius: 25px; color: white; font-size: 15px; outline: none; }
+        .search-input:focus { border-color: #3390ec; }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #6c7e91; font-size: 16px; }
+        
+        .search-results { max-height: 300px; overflow-y: auto; border-bottom: 1px solid #2b3a47; display: none; }
+        .search-result-item { padding: 12px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-bottom: 1px solid #2b3a47; transition: background 0.2s; }
+        .result-avatar { width: 44px; height: 44px; border-radius: 50%; background: #3390ec; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; color: white; background-size: cover; background-position: center; }
+        .result-info { flex: 1; }
+        .result-name { color: white; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .result-username { color: #8e9eae; font-size: 12px; }
+        
+        .chats-list { flex: 1; overflow-y: auto; }
+        .chat-item { padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; border-bottom: 1px solid #2b3a47; transition: background 0.2s; }
+        .chat-item:active { background: #263542; }
+        .chat-avatar { width: 52px; height: 52px; border-radius: 50%; background: #3390ec; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 22px; color: white; flex-shrink: 0; background-size: cover; background-position: center; }
+        .chat-info { flex: 1; min-width: 0; }
+        .chat-name { color: white; font-weight: 600; font-size: 16px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; cursor: pointer; }
+        .chat-preview { color: #8e9eae; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-time { font-size: 11px; color: #6c7e91; text-align: right; }
+        .unread-badge { background: #3390ec; color: white; font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-left: 8px; }
+        
+        /* Стили для двух галочек */
+        .premium-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+        }
+        .premium-badge svg {
+            width: 20px;
+            height: 20px;
+        }
+        .verify-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+        }
+        .verify-badge svg {
+            width: 18px;
+            height: 18px;
+        }
+        .almaz-icon {
+            opacity: 0;
+            animation: fadeIn 0.6s forwards ease-in-out;
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        .banned-icon { width: 18px; height: 18px; margin-right: 4px; vertical-align: middle; }
+        
+        .menu-popup { position: fixed; top: 70px; right: 16px; background: #1e2a36; border-radius: 12px; padding: 8px 0; min-width: 180px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 200; display: none; border: 1px solid #2b3a47; }
+        .menu-item { padding: 12px 20px; color: white; cursor: pointer; display: flex; align-items: center; gap: 12px; font-size: 15px; transition: background 0.2s; }
+        .menu-item:active { background: #263542; }
+        .menu-item.danger { color: #ff7a6e; }
+        
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #1e2a36; }
+        ::-webkit-scrollbar-thumb { background: #2b3a47; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="header-left">
+            <div class="user-info" id="profileBtn">
+                <div class="user-avatar" id="sidebarAvatar">Q</div>
+                <span class="user-name" id="sidebarName">Загрузка...</span>
+            </div>
+            <button class="pixel-btn" onclick="window.location.href='pixel.html'">
+                <img src="button.png" alt="Pixel Battle" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%233390ec\'%3E%3Cpath d=\'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm0 13c-2.33 0-4.31-1.46-5.11-3.5h10.22c-.8 2.04-2.78 3.5-5.11 3.5z\'/%3E%3C/svg%3E'">
+            </button>
+        </div>
+        <button class="menu-btn" id="menuBtn"><i class="fas fa-ellipsis-v"></i></button>
+    </div>
+    <div class="search-box">
+        <div class="search-wrapper">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="search-input" id="searchInput" placeholder="Поиск...">
+        </div>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+    <div class="chats-list" id="chatsList"><div style="text-align:center;color:#8e9eae;padding:40px"><i class="fas fa-comments" style="font-size: 40px; margin-bottom: 15px; display: block;"></i>Загрузка чатов...</div></div>
+</div>
+
+<div class="menu-popup" id="menuPopup">
+    <div class="menu-item" onclick="location.href='profile.html'"><i class="fas fa-user-circle"></i> Профиль</div>
+    <div class="menu-item" onclick="location.href='settings.html'"><i class="fas fa-sliders-h"></i> Настройки</div>
+    <div class="menu-item" onclick="location.href='gifts.html'"><i class="fas fa-gift"></i> Подарки</div>
+    <div class="menu-item" onclick="location.href='admin.html'"><i class="fas fa-crown"></i> Админ панель</div>
+    <div class="menu-item danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Выйти</div>
+</div>
+
+<script>
+    let currentUser = null;
+    let searchTimeout = null;
+    
+    async function api(action, data = {}) {
+        try {
+            let url = `api.php?action=${action}`;
+            let options = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
+            if (data && Object.keys(data).length) options.body = JSON.stringify(data);
+            const res = await fetch(url, options);
+            if (!res.ok) throw new Error('Network error');
+            return await res.json();
+        } catch(e) {
+            console.error('API error:', e);
+            return { error: true };
+        }
+    }
+    
+    async function loadUser() {
+        const data = await api('get_user');
+        if (data.success && data.user) {
+            currentUser = data.user;
+            const name = currentUser.full_name || currentUser.email.split('@')[0];
+            document.getElementById('sidebarName').innerText = name;
+            if (currentUser.avatar) {
+                document.getElementById('sidebarAvatar').style.backgroundImage = `url('${currentUser.avatar}')`;
+                document.getElementById('sidebarAvatar').innerHTML = '';
+            } else {
+                document.getElementById('sidebarAvatar').style.backgroundImage = '';
+                document.getElementById('sidebarAvatar').innerHTML = name.charAt(0).toUpperCase();
+            }
+        } else { 
+            window.location.href = 'index.html'; 
+        }
+    }
+    
+    async function getChatUserInfo(chatId) {
+        try {
+            const res = await fetch(`get_chat_user.php?chat_id=${chatId}`);
+            return await res.json();
+        } catch(e) {
+            return { success: false, name: 'Пользователь' };
+        }
+    }
+    
+    async function loadChats() {
+        const chats = await api('get_chats');
+        if (chats.error) return;
+        const container = document.getElementById('chatsList');
+        
+        if (chats.length === 0) { 
+            container.innerHTML = '<div style="text-align:center;color:#8e9eae;padding:40px"><i class="fas fa-inbox" style="font-size: 40px; margin-bottom: 15px; display: block;"></i>Нет чатов</div>'; 
+            return; 
+        }
+        
+        container.innerHTML = '';
+        
+        for (const chat of chats) {
+            if (chat.name === 'Quickly Bot') continue;
+            
+            const div = document.createElement('div');
+            div.className = 'chat-item';
+            
+            let timeHtml = chat.last_time ? `<div class="chat-time">${new Date(chat.last_time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</div>` : '';
+            let unreadHtml = chat.unread > 0 ? `<span class="unread-badge">${chat.unread}</span>` : '';
+            
+            let displayName = 'Загрузка...';
+            let displayVerify = false;
+            let displayPremium = false;
+            let displayAvatar = null;
+            let isBanned = false;
+            let contactUsername = null;
+            let contactId = null;
+            
+            const contact = await getChatUserInfo(chat.id);
+            if (contact.success && contact.name) {
+                displayName = contact.name;
+                displayVerify = contact.verify;
+                displayPremium = contact.premium;
+                displayAvatar = contact.avatar;
+                isBanned = contact.is_banned;
+                contactUsername = contact.username;
+                contactId = contact.id;
+            } else if (chat.name !== 'Unknown' && chat.name !== 'General Chat') {
+                displayName = chat.name;
+            } else {
+                displayName = 'Пользователь';
+            }
+            
+            displayName = displayName.replace(/^🚫\s*/, '');
+            
+            let bannedIconHtml = isBanned ? `<img src="banned.png" class="banned-icon" alt="banned"> ` : '';
+            
+            // Премиум галочка (синий круг с алмазом)
+            let premiumHtml = '';
+            if (displayPremium == 1) {
+                premiumHtml = `<div class="premium-badge"><svg viewBox="0 0 24 24"><path fill="#007FFF" d="M22.5,12c0,1.2-1.1,2.1-1.3,3.2c-0.3,1.1,0.2,2.4-0.4,3.3s-2,1-2.9,1.7s-1.3,2.2-2.4,2.6s-2.3-0.4-3.5-0.4s-2.4,0.8-3.5,0.4s-1.5-1.9-2.4-2.6s-2.3-0.8-2.9-1.7s-0.1-2.2-0.4-3.3S1.5,13.2,1.5,12s1.1-2.1,1.3-3.2c0.3-1.1-0.2-2.4,0.4-3.3s2-1,2.9-1.7S7.4,1.6,8.5,1.2S10.8,1.6,12,1.6s2.4-0.8,3.5-0.4s1.5,1.9,2.4,2.6s2.3,0.8,2.9,1.7s0.1,2.2,0.4,3.3S22.5,10.8,22.5,12z"/><image class="almaz-icon" href="https://kristiman.online/almaz.png" x="5" y="5" width="14" height="14"/></svg></div>`;
+            }
+            
+            // Верификация галочка (после имени)
+            let verifyHtml = '';
+            if (displayVerify == 1) {
+                verifyHtml = `<div class="verify-badge"><svg viewBox="0 0 24 24"><path fill="#007FFF" d="M22.5,12c0,1.2-1.1,2.1-1.3,3.2c-0.3,1.1,0.2,2.4-0.4,3.3s-2,1-2.9,1.7s-1.3,2.2-2.4,2.6s-2.3-0.4-3.5-0.4s-2.4,0.8-3.5,0.4s-1.5-1.9-2.4-2.6s-2.3-0.8-2.9-1.7s-0.1-2.2-0.4-3.3S1.5,13.2,1.5,12s1.1-2.1,1.3-3.2c0.3-1.1-0.2-2.4,0.4-3.3s2-1,2.9-1.7S7.4,1.6,8.5,1.2S10.8,1.6,12,1.6s2.4-0.8,3.5-0.4s1.5,1.9,2.4,2.6s2.3,0.8,2.9,1.7s0.1,2.2,0.4,3.3S22.5,10.8,22.5,12z"/><path d="M8 12.5L10.5 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>`;
+            }
+            
+            let avatarHtml = '';
+            if (displayAvatar && displayAvatar !== '') {
+                avatarHtml = `<div class="chat-avatar" style="background-image: url('${displayAvatar}'); background-size: cover;"></div>`;
+            } else {
+                let firstChar = displayName.charAt(0).toUpperCase();
+                avatarHtml = `<div class="chat-avatar">${firstChar}</div>`;
+            }
+            
+            div.innerHTML = `${avatarHtml}<div class="chat-info"><div class="chat-name">${bannedIconHtml}${premiumHtml} ${escapeHtml(displayName)}${verifyHtml}${unreadHtml}</div><div class="chat-preview">${escapeHtml(chat.last_message || 'Нет сообщений')}</div></div>${timeHtml}`;
+            
+            div.onclick = (e) => {
+                if (e.target.classList.contains('chat-name')) return;
+                if (contactUsername) {
+                    window.location.href = `chat.html?username=${encodeURIComponent(contactUsername)}`;
+                } else {
+                    window.location.href = `chat.html?username=${encodeURIComponent(displayName)}`;
+                }
+            };
+            
+            const nameElement = div.querySelector('.chat-name');
+            nameElement.style.cursor = 'pointer';
+            nameElement.onclick = (e) => {
+                e.stopPropagation();
+                if (contactUsername) {
+                    window.location.href = `profile.html?username=${encodeURIComponent(contactUsername)}`;
+                } else if (contactId) {
+                    window.location.href = `profile.html?id=${contactId}`;
+                }
+            };
+            
+            container.appendChild(div);
+        }
+    }
+    
+    async function searchUsersAndChats() {
+        const query = document.getElementById('searchInput').value.trim();
+        const searchResultsDiv = document.getElementById('searchResults');
+        const chatsListDiv = document.getElementById('chatsList');
+        
+        if (!query) {
+            searchResultsDiv.style.display = 'none';
+            searchResultsDiv.innerHTML = '';
+            chatsListDiv.style.display = 'block';
+            loadChats();
+            return;
+        }
+        
+        const users = await api(`search_users&q=${encodeURIComponent(query)}`);
+        if (users.error) return;
+        
+        if (users.length === 0) {
+            searchResultsDiv.style.display = 'block';
+            searchResultsDiv.innerHTML = '<div style="text-align:center;color:#8e9eae;padding:20px">Ничего не найдено</div>';
+            chatsListDiv.style.display = 'none';
+            return;
+        }
+        
+        searchResultsDiv.style.display = 'block';
+        chatsListDiv.style.display = 'none';
+        
+        let html = '';
+        
+        for (const user of users) {
+            if (user.username === currentUser?.username) continue;
+            
+            // Премиум галочка
+            let premiumHtml = '';
+            if (user.premium == 1) {
+                premiumHtml = `<div class="premium-badge"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="#007FFF" d="M22.5,12c0,1.2-1.1,2.1-1.3,3.2c-0.3,1.1,0.2,2.4-0.4,3.3s-2,1-2.9,1.7s-1.3,2.2-2.4,2.6s-2.3-0.4-3.5-0.4s-2.4,0.8-3.5,0.4s-1.5-1.9-2.4-2.6s-2.3-0.8-2.9-1.7s-0.1-2.2-0.4-3.3S1.5,13.2,1.5,12s1.1-2.1,1.3-3.2c0.3-1.1-0.2-2.4,0.4-3.3s2-1,2.9-1.7S7.4,1.6,8.5,1.2S10.8,1.6,12,1.6s2.4-0.8,3.5-0.4s1.5,1.9,2.4,2.6s2.3,0.8,2.9,1.7s0.1,2.2,0.4,3.3S22.5,10.8,22.5,12z"/><image href="https://kristiman.online/almaz.png" x="4" y="4" width="8" height="8"/></svg></div>`;
+            }
+            
+            // Верификация галочка
+            let verifyHtml = '';
+            if (user.verify == 1) {
+                verifyHtml = `<div class="verify-badge"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="#007FFF" d="M22.5,12c0,1.2-1.1,2.1-1.3,3.2c-0.3,1.1,0.2,2.4-0.4,3.3s-2,1-2.9,1.7s-1.3,2.2-2.4,2.6s-2.3-0.4-3.5-0.4s-2.4,0.8-3.5,0.4s-1.5-1.9-2.4-2.6s-2.3-0.8-2.9-1.7s-0.1-2.2-0.4-3.3S1.5,13.2,1.5,12s1.1-2.1,1.3-3.2c0.3-1.1-0.2-2.4,0.4-3.3s2-1,2.9-1.7S7.4,1.6,8.5,1.2S10.8,1.6,12,1.6s2.4-0.8,3.5-0.4s1.5,1.9,2.4,2.6s2.3,0.8,2.9,1.7s0.1,2.2,0.4,3.3S22.5,10.8,22.5,12z"/><path d="M8 12.5L10.5 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>`;
+            }
+            
+            let bannedIconHtml = (user.banned_until && new Date(user.banned_until) > new Date()) ? `<img src="banned.png" style="width: 16px; height: 16px; margin-right: 4px;"> ` : '';
+            
+            let avatarHtml = '';
+            if (user.avatar) {
+                avatarHtml = `<div class="result-avatar" style="background-image: url('${user.avatar}'); background-size: cover;"></div>`;
+            } else {
+                avatarHtml = `<div class="result-avatar">${(user.full_name || 'U').charAt(0).toUpperCase()}</div>`;
+            }
+            
+            html += `
+                <div class="search-result-item" data-username="${user.username}">
+                    ${avatarHtml}
+                    <div class="result-info">
+                        <div class="result-name">${bannedIconHtml}${premiumHtml} ${escapeHtml(user.full_name)}${verifyHtml}</div>
+                        <div class="result-username">@${escapeHtml(user.username)}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        searchResultsDiv.innerHTML = html;
+        
+        document.querySelectorAll('.search-result-item').forEach(el => {
+            el.onclick = () => {
+                const username = el.dataset.username;
+                if (username) {
+                    window.location.href = `chat.html?username=${encodeURIComponent(username)}`;
+                }
+            };
+        });
+    }
+    
+    async function logout() { 
+        await api('logout'); 
+        window.location.href = 'index.html'; 
+    }
+    
+    function escapeHtml(t) { if (!t) return ''; const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    
+    const searchInput = document.getElementById('searchInput');
+    if(searchInput){
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(searchUsersAndChats, 300);
+        });
+    }
+    
+    const menuPopup = document.getElementById('menuPopup');
+    const menuBtn = document.getElementById('menuBtn');
+    if(menuBtn){
+        menuBtn.onclick = (e) => { 
+            e.stopPropagation(); 
+            menuPopup.style.display = menuPopup.style.display === 'block' ? 'none' : 'block'; 
+        };
+    }
+    
+    const profileBtn = document.getElementById('profileBtn');
+    if(profileBtn){
+        profileBtn.onclick = () => { window.location.href = 'profile.html'; };
+    }
+    
+    document.onclick = () => {
+        if(menuPopup) menuPopup.style.display = 'none';
+    };
+    
+    loadUser(); 
+    loadChats(); 
+    setInterval(loadChats, 5000);
+</script>
+</body>
+</html>

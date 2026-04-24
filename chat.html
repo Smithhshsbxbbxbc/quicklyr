@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Quickly — Чат</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            background: #17212b; 
+            height: 100vh; 
+            overflow: hidden; 
+        }
+        
+        .container { 
+            width: 100%; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            background: var(--chat-bg, #17212b);
+        }
+        
+        .header { 
+            padding: 12px 16px; 
+            background: #1e2a36; 
+            border-bottom: 1px solid #2b3a47; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            flex-shrink: 0;
+        }
+        .back-btn { 
+            background: none; 
+            border: none; 
+            color: #3390ec; 
+            font-size: 20px; 
+            cursor: pointer; 
+            padding: 6px; 
+            margin-right: 4px; 
+        }
+        .back-btn:active { opacity: 0.7; }
+        .chat-avatar { 
+            width: 44px; 
+            height: 44px; 
+            border-radius: 50%; 
+            background: #3390ec; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: bold; 
+            font-size: 18px; 
+            color: white; 
+            background-size: cover; 
+            background-position: center; 
+            flex-shrink: 0; 
+            cursor: pointer;
+        }
+        .chat-info { 
+            flex: 1; 
+            min-width: 0; 
+            cursor: pointer;
+        }
+        .chat-name { 
+            color: white; 
+            font-weight: 600; 
+            font-size: 17px; 
+            display: flex; 
+            align-items: center; 
+            gap: 6px; 
+            flex-wrap: wrap; 
+        }
+        .chat-username { 
+            color: #8e9eae; 
+            font-size: 12px; 
+            margin-top: 2px; 
+        }
+        
+        /* Стили для двух галочек */
+        .premium-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .premium-badge svg {
+            width: 22px;
+            height: 22px;
+        }
+        .verify-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .verify-badge svg {
+            width: 18px;
+            height: 18px;
+        }
+        .almaz-icon {
+            opacity: 0;
+            animation: fadeIn 0.6s forwards ease-in-out;
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        .banned-badge { display: inline-flex; align-items: center; gap: 4px; background: rgba(229,57,53,0.2); padding: 2px 8px; border-radius: 20px; font-size: 11px; color: #ff7a6e; }
+        .banned-icon { width: 14px; height: 14px; margin-right: 4px; vertical-align: middle; }
+        
+        .messages-container { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 16px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 20px;
+        }
+        
+        .message { 
+            max-width: 80%; 
+            padding: 10px 14px; 
+            border-radius: 18px; 
+            word-wrap: break-word; 
+            position: relative; 
+        }
+        .message.sent { 
+            background: #3390ec; 
+            color: white; 
+            align-self: flex-end; 
+            border-bottom-right-radius: 4px; 
+        }
+        .message.received { 
+            background: #1e2a36; 
+            color: white; 
+            align-self: flex-start; 
+            border-bottom-left-radius: 4px; 
+        }
+        .message-text { 
+            font-size: 15px; 
+            line-height: 1.4; 
+            white-space: pre-wrap; 
+            word-break: break-word; 
+        }
+        .message-footer { 
+            display: flex; 
+            align-items: center; 
+            justify-content: flex-end; 
+            gap: 8px; 
+            margin-top: 4px; 
+        }
+        .message-time { 
+            font-size: 10px; 
+            opacity: 0.7; 
+        }
+        .read-status { 
+            font-size: 12px; 
+        }
+        .read-status.read { 
+            color: #7acf8e; 
+        }
+        
+        .gift-message { 
+            max-width: 85%; 
+            align-self: center; 
+            margin: 8px 0; 
+        }
+        .gift-card {
+            background: linear-gradient(135deg, #1e2a36, #16202a);
+            border-radius: 24px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(255,215,0,0.3);
+            cursor: pointer;
+        }
+        .gift-animation { width: 80px; height: 80px; margin: 0 auto 12px; }
+        .gift-title { font-size: 14px; color: #ffd700; font-weight: 600; margin-bottom: 8px; }
+        .gift-price { font-size: 12px; color: #8e9eae; margin-bottom: 8px; }
+        .gift-from { font-size: 11px; color: #8e9eae; margin-bottom: 12px; }
+        .gift-view-btn { background: #3390ec; border: none; padding: 8px 20px; border-radius: 25px; color: white; font-size: 13px; cursor: pointer; }
+        
+        .mute-warning { 
+            background: rgba(255,152,0,0.15); 
+            border: 1px solid #ff9800; 
+            border-radius: 12px; 
+            padding: 10px 16px; 
+            margin: 8px 16px; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            flex-shrink: 0;
+        }
+        .mute-warning i { color: #ff9800; font-size: 18px; }
+        .mute-warning-text { color: #ff9800; font-size: 13px; flex: 1; }
+        .mute-warning-time { color: #ff9800; font-size: 13px; font-weight: 600; }
+        
+        .context-menu { 
+            position: fixed; 
+            background: #1e2a36; 
+            border-radius: 12px; 
+            padding: 8px 0; 
+            min-width: 160px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4); 
+            z-index: 1000; 
+            display: none; 
+            border: 1px solid #2b3a47; 
+        }
+        .context-menu-item { 
+            padding: 12px 20px; 
+            color: white; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            font-size: 15px; 
+        }
+        .context-menu-item:hover { background: #263542; }
+        .context-menu-item.danger { color: #ff7a6e; }
+        
+        .input-area { 
+            padding: 12px 16px; 
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            background: #1e2a36; 
+            border-top: 1px solid #2b3a47; 
+            display: flex; 
+            gap: 10px; 
+            align-items: center; 
+            flex-shrink: 0;
+            position: relative;
+            z-index: 10;
+        }
+        .message-input { 
+            flex: 1; 
+            padding: 12px 16px; 
+            background: #17212b; 
+            border: none; 
+            border-radius: 25px; 
+            color: white; 
+            font-size: 15px; 
+            outline: none; 
+            font-family: inherit; 
+        }
+        .message-input:focus { 
+            background: #1a2530; 
+            box-shadow: 0 0 0 2px #3390ec; 
+        }
+        .message-input::placeholder { color: #6c7e91; }
+        .message-input:disabled { opacity: 0.5; cursor: not-allowed; }
+        .send-btn { 
+            background: #3390ec; 
+            border: none; 
+            width: 44px; 
+            height: 44px; 
+            border-radius: 50%; 
+            color: white; 
+            font-size: 18px; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            flex-shrink: 0;
+        }
+        .send-btn:active { transform: scale(0.95); background: #2b7bcf; }
+        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: #1e2a36;
+            border-radius: 28px;
+            width: 90%;
+            max-width: 350px;
+            padding: 24px;
+            text-align: center;
+        }
+        .modal-gift-animation { width: 120px; height: 120px; margin: 0 auto 20px; }
+        .modal-btn { background: #3390ec; border: none; padding: 12px; border-radius: 25px; color: white; font-size: 16px; cursor: pointer; width: 100%; }
+        
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #1e2a36; }
+        ::-webkit-scrollbar-thumb { background: #2b3a47; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='chats.html'"><i class="fas fa-arrow-left"></i></button>
+        <div class="chat-avatar" id="chatAvatar">Q</div>
+        <div class="chat-info" id="profileLink">
+            <div class="chat-name" id="chatName">Загрузка...</div>
+            <div class="chat-username" id="chatUsername"></div>
+        </div>
+    </div>
+    <div class="messages-container" id="messagesContainer">
+        <div style="text-align:center;color:#8e9eae;margin-top:50%"><i class="fas fa-spinner fa-pulse"></i> Загрузка чата...</div>
+    </div>
+    <div id="muteWarning" class="mute-warning" style="display: none;">
+        <i class="fas fa-volume-mute"></i>
+        <div class="mute-warning-text">У вас активный мут</div>
+        <div class="mute-warning-time" id="muteTime"></div>
+    </div>
+    <div class="input-area">
+        <input type="text" class="message-input" id="messageInput" placeholder="Сообщение...">
+        <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<div class="context-menu" id="contextMenu">
+    <div class="context-menu-item" id="editMsg"><i class="fas fa-pencil-alt"></i> Изменить</div>
+    <div class="context-menu-item danger" id="deleteMsg"><i class="fas fa-trash-alt"></i> Удалить</div>
+</div>
+
+<div id="giftModal" class="modal">
+    <div class="modal-content">
+        <div id="modalGiftAnimation" class="modal-gift-animation"></div>
+        <h3 id="modalGiftName" style="color:#ffd700;"></h3>
+        <p id="modalGiftFrom" style="color:#8e9eae; margin:8px 0;"></p>
+        <p id="modalGiftMessage" style="color:white; margin:16px 0;"></p>
+        <button class="modal-btn" onclick="closeGiftModal()">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const username = urlParams.get('username');
+    
+    let chatId = null;
+    let contactUsername = username;
+    let contactName = '';
+    let contactAvatar = '';
+    let contactVerify = false;
+    let contactPremium = false;
+    let currentUser = null;
+    let updateInterval = null;
+    let selectedMessageId = null;
+    let selectedOriginalText = null;
+    
+    const savedBg = localStorage.getItem('quickly_bg') || 'default';
+    const bgColors = {
+        default: '#17212b',
+        gradient1: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        gradient2: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+        gradient3: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+    };
+    document.documentElement.style.setProperty('--chat-bg', bgColors[savedBg] || bgColors.default);
+    
+    async function api(action, data = {}) {
+        try {
+            let url = `api.php?action=${action}`;
+            let options = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
+            if (Object.keys(data).length) options.body = JSON.stringify(data);
+            const res = await fetch(url, options);
+            return await res.json();
+        } catch(e) {
+            console.error('API error:', e);
+            return { error: true };
+        }
+    }
+    
+    function createLottiePlayer(containerId, animationUrl, size = '80px') {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        const player = document.createElement('lottie-player');
+        player.setAttribute('src', animationUrl);
+        player.setAttribute('background', 'transparent');
+        player.setAttribute('speed', '1');
+        player.setAttribute('style', `width: ${size}; height: ${size}; margin: 0 auto;`);
+        player.setAttribute('autoplay', '');
+        player.setAttribute('loop', '');
+        container.appendChild(player);
+    }
+    
+    function parseGiftMessage(message) {
+        const giftRegex = /🎁 \*Подарок!?\* ?(NFT)?\n\n\*([^*]+)\* отправил\(а\) вам подарок "\*([^*]+)\*"\n\n📝 Сообщение: (.+)/;
+        const match = message.match(giftRegex);
+        if (match) {
+            return { isGift: true, isNft: !!match[1], fromName: match[2], giftName: match[3], giftMessage: match[4] };
+        }
+        return { isGift: false };
+    }
+    
+    async function loadUser() {
+        const data = await api('get_user');
+        if (data.success && data.user) {
+            currentUser = data.user;
+            return true;
+        } else {
+            window.location.href = 'index.html';
+            return false;
+        }
+    }
+    
+    async function loadContactInfo() {
+        if (!chatId) return;
+        try {
+            const res = await fetch(`get_chat_user.php?chat_id=${chatId}`);
+            const contact = await res.json();
+            if (contact.success) {
+                contactName = contact.name || contact.full_name || contactUsername;
+                contactAvatar = contact.avatar;
+                contactVerify = contact.verify;
+                contactPremium = contact.premium;
+                contactUsername = contact.username || contactUsername;
+            } else {
+                contactName = contactUsername;
+            }
+        } catch(e) {
+            contactName = contactUsername;
+        }
+        
+        // Премиум галочка (синий круг с алмазом)
+        let premiumHtml = '';
+        if (contactPremium == 1) {
+            premiumHtml = `<div class="premium-badge"><svg viewBox="0 0 24 24"><path fill="#007FFF" d="M22.5,12c0,1.2-1.1,2.1-1.3,3.2c-0.3,1.1,0.2,2.4-0.4,3.3s-2,1-2.9,1.7s-1.3,2.2-2.4,2.6s-2.3-0.4-3.5-0.4s-2.4,0.8-3.5,0.4s-1.5-1.9-2.4-2.6s-2.3-0.8-2.9-1.7s-0.1-2.2-0.4-3.3S1.5,13.2,1.5,12s1.1-2.1,1.3-3.2c0.3-1.1-0.2-2.4,0.4-3.3s2-1,2.9-1.7S7.4,1.6,8.5,1.2S10.8,1.6,12,1.6s2.4-0.8,3.5-0.4s1.5,1.9,2.4,2.6s2.3,0.8,2.9,1.7s0.1,2.2,0.4,3.3S22.5,10.8,22.5,12z"/><image class="almaz-icon" href="https://kristiman.online/almaz.png" x="5" y="5" width="14" height="14"/></svg></div>`;
+        }
+        
+        // Верификация галочка (после имени)
+        let verifyHtml = '';
+        if (contactVerify == 1) {
+            verifyHtml = `<div class="verify-badge"><svg viewBox="0 0 24 24"><path fill="#007FFF" d="M22.5,12c0,1.2-1.1,2.1-1.3,3.2c-0.3,1.1,0.2,2.4-0.4,3.3s-2,1-2.9,1.7s-1.3,2.2-2.4,2.6s-2.3-0.4-3.5-0.4s-2.4,0.8-3.5,0.4s-1.5-1.9-2.4-2.6s-2.3-0.8-2.9-1.7s-0.1-2.2-0.4-3.3S1.5,13.2,1.5,12s1.1-2.1,1.3-3.2c0.3-1.1-0.2-2.4,0.4-3.3s2-1,2.9-1.7S7.4,1.6,8.5,1.2S10.8,1.6,12,1.6s2.4-0.8,3.5-0.4s1.5,1.9,2.4,2.6s2.3,0.8,2.9,1.7s0.1,2.2,0.4,3.3S22.5,10.8,22.5,12z"/><path d="M8 12.5L10.5 15L16 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>`;
+        }
+        
+        let bannedBadge = '';
+        if (contact.is_banned) {
+            bannedBadge = `<span class="banned-badge"><img src="banned.png" class="banned-icon"> Забанен</span>`;
+        }
+        
+        document.getElementById('chatName').innerHTML = `${premiumHtml} ${escapeHtml(contactName)}${verifyHtml}${bannedBadge}`;
+        document.getElementById('chatUsername').innerText = `@${contactUsername}`;
+        
+        if (contactAvatar) {
+            document.getElementById('chatAvatar').style.backgroundImage = `url('${contactAvatar}')`;
+            document.getElementById('chatAvatar').innerHTML = '';
+        } else {
+            document.getElementById('chatAvatar').style.backgroundImage = '';
+            document.getElementById('chatAvatar').innerHTML = (contactName || 'U').charAt(0).toUpperCase();
+        }
+        
+        document.getElementById('profileLink').onclick = () => {
+            if (contactUsername) window.location.href = `profile.html?username=${encodeURIComponent(contactUsername)}`;
+        };
+        document.getElementById('chatAvatar').onclick = () => {
+            if (contactUsername) window.location.href = `profile.html?username=${encodeURIComponent(contactUsername)}`;
+        };
+    }
+    
+    async function getOrCreateChat() {
+        if (!contactUsername) {
+            window.location.href = 'chats.html';
+            return false;
+        }
+        
+        try {
+            const result = await api('create_chat', { username: contactUsername });
+            console.log('create_chat result:', result);
+            
+            if (result.success) {
+                chatId = result.chat_id;
+            } else if (result.chat_id) {
+                chatId = result.chat_id;
+            } else {
+                const chats = await api('get_chats');
+                for (const chat of chats) {
+                    if (chat.username === contactUsername) {
+                        chatId = chat.id;
+                        break;
+                    }
+                }
+            }
+            
+            if (chatId) {
+                await loadContactInfo();
+                return true;
+            } else {
+                alert('Не удалось найти или создать чат с пользователем ' + contactUsername);
+                window.location.href = 'chats.html';
+                return false;
+            }
+        } catch(e) {
+            console.error('Error:', e);
+            alert('Ошибка подключения к серверу');
+            window.location.href = 'chats.html';
+            return false;
+        }
+    }
+    
+    async function loadMessages() {
+        if (!chatId) return;
+        try {
+            const msgs = await api(`get_messages&chat_id=${chatId}`);
+            if (msgs.error) return;
+            
+            const container = document.getElementById('messagesContainer');
+            const isNearBottom = container.scrollHeight - container.clientHeight - container.scrollTop < 100;
+            container.innerHTML = '';
+            
+            if (msgs.length === 0) {
+                container.innerHTML = '<div style="text-align:center;color:#8e9eae;margin-top:50%"><i class="fas fa-comment"></i> Нет сообщений</div>';
+                return;
+            }
+            
+            for (const msg of msgs) {
+                const isSent = msg.sender_id == currentUser?.id;
+                const giftData = parseGiftMessage(msg.message);
+                const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                if (giftData.isGift) {
+                    const div = document.createElement('div');
+                    div.className = `message ${isSent ? 'sent' : 'received'} gift-message`;
+                    const animId = `gift_anim_${msg.id}`;
+                    div.innerHTML = `
+                        <div class="gift-card" onclick="showGiftModal('${giftData.giftName}', '${giftData.fromName}', '${escapeHtml(giftData.giftMessage)}')">
+                            <div id="${animId}" class="gift-animation"></div>
+                            <div class="gift-title">🎁 Подарок!</div>
+                            <div class="gift-from">От: ${escapeHtml(giftData.fromName)}</div>
+                            <button class="gift-view-btn">Посмотреть</button>
+                        </div>
+                        <div class="message-footer"><div class="message-time">${time}</div></div>
+                    `;
+                    container.appendChild(div);
+                    createLottiePlayer(animId, 'https://quickly.kristiman.online/2.tgs', '80px');
+                } else {
+                    const div = document.createElement('div');
+                    div.className = `message ${isSent ? 'sent' : 'received'}`;
+                    div.dataset.id = msg.id;
+                    div.dataset.text = msg.message;
+                    let readHtml = '';
+                    if (isSent) {
+                        readHtml = msg.is_read ? '<span class="read-status read"><i class="fas fa-check-double"></i></span>' : '<span class="read-status"><i class="fas fa-check"></i></span>';
+                    }
+                    div.innerHTML = `
+                        <div class="message-text">${escapeHtml(msg.message)}</div>
+                        <div class="message-footer"><div class="message-time">${time}</div>${readHtml}</div>
+                    `;
+                    if (isSent) {
+                        div.oncontextmenu = (e) => {
+                            e.preventDefault();
+                            selectedMessageId = msg.id;
+                            selectedOriginalText = msg.message;
+                            const menu = document.getElementById('contextMenu');
+                            menu.style.display = 'block';
+                            menu.style.left = e.pageX + 'px';
+                            menu.style.top = e.pageY + 'px';
+                            return false;
+                        };
+                    }
+                    container.appendChild(div);
+                }
+            }
+            
+            if (isNearBottom) setTimeout(() => { container.scrollTop = container.scrollHeight; }, 50);
+        } catch(e) { console.error('Load messages error:', e); }
+    }
+    
+    function showGiftModal(name, fromName, message) {
+        document.getElementById('modalGiftName').innerText = name;
+        document.getElementById('modalGiftFrom').innerHTML = `От: ${escapeHtml(fromName)}`;
+        document.getElementById('modalGiftMessage').innerHTML = escapeHtml(message) || 'Без сообщения';
+        createLottiePlayer('modalGiftAnimation', 'https://quickly.kristiman.online/2.tgs', '120px');
+        document.getElementById('giftModal').style.display = 'flex';
+    }
+    
+    function closeGiftModal() { document.getElementById('giftModal').style.display = 'none'; }
+    
+    async function sendMessage() {
+        const input = document.getElementById('messageInput');
+        const msg = input.value.trim();
+        if (!msg || !chatId) return;
+        const result = await api('send_message', { chat_id: chatId, message: msg });
+        if (!result.error) {
+            input.value = '';
+            await loadMessages();
+            setTimeout(() => { document.getElementById('messagesContainer').scrollTop = document.getElementById('messagesContainer').scrollHeight; }, 100);
+        } else { alert('Ошибка отправки'); }
+    }
+    
+    async function editMessage() {
+        if (!selectedMessageId) return;
+        const newText = prompt('Редактировать сообщение:', selectedOriginalText);
+        if (newText && newText.trim()) {
+            await api('edit_message', { message_id: selectedMessageId, message: newText.trim() });
+            document.getElementById('contextMenu').style.display = 'none';
+            await loadMessages();
+        }
+    }
+    
+    async function deleteMessage() {
+        if (!selectedMessageId) return;
+        if (confirm('Удалить сообщение?')) {
+            await api('delete_message', { message_id: selectedMessageId });
+            document.getElementById('contextMenu').style.display = 'none';
+            await loadMessages();
+        }
+    }
+    
+    function escapeHtml(t) { if (!t) return ''; const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    
+    document.addEventListener('click', (e) => {
+        const menu = document.getElementById('contextMenu');
+        if (menu && !menu.contains(e.target)) menu.style.display = 'none';
+    });
+    document.getElementById('editMsg').onclick = editMessage;
+    document.getElementById('deleteMsg').onclick = deleteMessage;
+    
+    document.getElementById('messageInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+    
+    async function autoUpdate() { if (chatId) await loadMessages(); }
+    
+    async function init() {
+        const userLoaded = await loadUser();
+        if (!userLoaded) return;
+        const chatReady = await getOrCreateChat();
+        if (!chatReady) return;
+        await loadMessages();
+        updateInterval = setInterval(autoUpdate, 3000);
+    }
+    
+    init();
+</script>
+</body>
+</html>

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>PIXEL BATTLE — Quickly</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            background: #0a0f1a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            padding: 12px 16px;
+            background: #0f141f;
+            border-bottom: 1px solid #3390ec;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .back-btn {
+            background: none;
+            border: 1px solid #3390ec;
+            color: #3390ec;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 6px 10px;
+            font-family: 'Press Start 2P', monospace;
+        }
+        .back-btn:active {
+            transform: scale(0.95);
+            background: #3390ec;
+            color: #0f141f;
+        }
+        .header-title {
+            color: #ffd700;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+        .header-title i {
+            margin-right: 6px;
+            color: #3390ec;
+        }
+        
+        .stats-bar {
+            background: #0f141f;
+            margin: 8px 12px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            z-index: 10;
+        }
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #8e9eae;
+            font-size: 9px;
+        }
+        .stat i {
+            color: #3390ec;
+            font-size: 12px;
+        }
+        .stat-value {
+            color: #ffd700;
+        }
+        
+        .canvas-wrapper {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            position: relative;
+            min-height: 0;
+        }
+        
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            background: #0f141f;
+            border: 1px solid #2b3a47;
+        }
+        
+        canvas {
+            display: block;
+            cursor: crosshair;
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+            width: 100%;
+            height: auto;
+        }
+        
+        .zoom-controls {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 20;
+        }
+        .zoom-btn {
+            background: #0f141f;
+            border: 1px solid #3390ec;
+            color: #3390ec;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .zoom-btn:active {
+            transform: scale(0.95);
+            background: #3390ec;
+            color: #0f141f;
+        }
+        
+        .color-palette {
+            background: #0f141f;
+            margin: 8px 12px;
+            padding: 12px;
+            z-index: 10;
+        }
+        .palette-title {
+            color: #ffd700;
+            font-size: 8px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .colors {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+        .color-option {
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            border: 1px solid #2b3a47;
+        }
+        .color-option.selected {
+            border: 2px solid #ffd700;
+        }
+        
+        .cooldown-info, .selected-info {
+            background: #0f141f;
+            margin: 6px 12px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 8px;
+            z-index: 10;
+        }
+        .cooldown-timer {
+            background: #0a0f1a;
+            padding: 4px 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #ff9800;
+        }
+        .selected-color {
+            width: 24px;
+            height: 24px;
+            border: 1px solid white;
+        }
+        
+        .message {
+            margin: 6px 12px;
+            padding: 8px;
+            text-align: center;
+            font-size: 8px;
+            display: none;
+            z-index: 10;
+        }
+        .message.error {
+            background: rgba(229,57,53,0.2);
+            color: #ff7a6e;
+            display: block;
+        }
+        .message.success {
+            background: rgba(43,154,71,0.2);
+            color: #7acf8e;
+            display: block;
+        }
+        
+        @media (max-width: 600px) {
+            .color-option { width: 28px; height: 28px; }
+            .zoom-btn { width: 36px; height: 36px; font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="window.location.href='chats.html'"><i class="fas fa-arrow-left"></i></button>
+        <span class="header-title"><i class="fas fa-gamepad"></i> PIXEL BATTLE</span>
+    </div>
+    
+    <div class="stats-bar">
+        <div class="stat"><i class="fas fa-paintbrush"></i> ПИКСЕЛЕЙ: <span class="stat-value" id="totalPixels">0</span></div>
+        <div class="stat"><i class="fas fa-users"></i> УЧАСТНИКОВ: <span class="stat-value" id="totalPlayers">0</span></div>
+    </div>
+    
+    <div class="canvas-wrapper" id="canvasWrapper">
+        <div class="canvas-container" id="canvasContainer">
+            <canvas id="pixelCanvas" width="500" height="500"></canvas>
+        </div>
+    </div>
+    
+    <div class="zoom-controls">
+        <button class="zoom-btn" id="zoomInBtn">+</button>
+        <button class="zoom-btn" id="zoomOutBtn">-</button>
+        <button class="zoom-btn" id="resetZoomBtn">⟲</button>
+    </div>
+    
+    <div class="color-palette">
+        <div class="palette-title"><i class="fas fa-eye-dropper"></i> ВЫБЕРИ ЦВЕТ</div>
+        <div class="colors" id="colorPalette"></div>
+    </div>
+    
+    <div class="cooldown-info">
+        <span><i class="fas fa-hourglass-half"></i> СЛЕДУЮЩИЙ ПИКСЕЛЬ:</span>
+        <div class="cooldown-timer" id="cooldownTimer">ГОТОВО</div>
+    </div>
+    
+    <div class="selected-info">
+        <span><i class="fas fa-mouse-pointer"></i> ВЫБРАННЫЙ ЦВЕТ:</span>
+        <div class="selected-color" id="selectedColorBox"></div>
+        <span id="selectedColorHex">#FF0000</span>
+        <span><i class="fas fa-undo-alt"></i> НАЖМИ НА ПИКСЕЛЬ</span>
+    </div>
+    
+    <div id="message" class="message"></div>
+
+    <script>
+        let currentUser = null;
+        let canvas = document.getElementById('pixelCanvas');
+        let ctx = canvas.getContext('2d');
+        let pixels = new Map();
+        let selectedColor = '#FF0000';
+        let canPlace = true;
+        let nextPlaceTime = 0;
+        let cooldownInterval = null;
+        let updateInterval = null;
+        let isPlacing = false;
+        let pendingPixels = []; // Очередь пикселей
+        let isProcessingQueue = false;
+        
+        let currentZoom = 1;
+        const MIN_ZOOM = 0.5;
+        const MAX_ZOOM = 4;
+        const ZOOM_STEP = 0.2;
+        
+        const CANVAS_SIZE = 100;
+        const BASE_PIXEL_SIZE = 5;
+        
+        function updateCanvasSize() {
+            const size = CANVAS_SIZE * BASE_PIXEL_SIZE * currentZoom;
+            canvas.style.width = `${size}px`;
+            canvas.style.height = `${size}px`;
+        }
+        
+        function zoomIn() {
+            if (currentZoom < MAX_ZOOM) {
+                currentZoom += ZOOM_STEP;
+                updateCanvasSize();
+            }
+        }
+        
+        function zoomOut() {
+            if (currentZoom > MIN_ZOOM) {
+                currentZoom -= ZOOM_STEP;
+                updateCanvasSize();
+            }
+        }
+        
+        function resetZoom() {
+            currentZoom = 1;
+            updateCanvasSize();
+            const wrapper = document.getElementById('canvasWrapper');
+            if (wrapper) {
+                wrapper.scrollLeft = (wrapper.scrollWidth - wrapper.clientWidth) / 2;
+                wrapper.scrollTop = (wrapper.scrollHeight - wrapper.clientHeight) / 2;
+            }
+        }
+        
+        document.getElementById('zoomInBtn').addEventListener('click', zoomIn);
+        document.getElementById('zoomOutBtn').addEventListener('click', zoomOut);
+        document.getElementById('resetZoomBtn').addEventListener('click', resetZoom);
+        
+        canvas.width = CANVAS_SIZE * BASE_PIXEL_SIZE;
+        canvas.height = CANVAS_SIZE * BASE_PIXEL_SIZE;
+        updateCanvasSize();
+        
+        const colors = [
+            '#000000', '#FFFFFF', '#FF0000', '#00FF00', '#0000FF', '#FFFF00',
+            '#FF00FF', '#00FFFF', '#FFA500', '#800080', '#008000', '#800000',
+            '#808000', '#000080', '#FF69B4', '#4B0082', '#00FF7F', '#DC143C',
+            '#7CFC00', '#FF4500', '#2E8B57', '#9400D3', '#FFD700', '#ADFF2F'
+        ];
+        
+        async function api(action, data = {}) {
+            try {
+                let url = `api.php?action=${action}`;
+                let options = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
+                if (Object.keys(data).length) options.body = JSON.stringify(data);
+                const res = await fetch(url, options);
+                return await res.json();
+            } catch(e) {
+                console.error('API error:', e);
+                return { error: true, message: e.message };
+            }
+        }
+        
+        async function loadUser() {
+            const data = await api('get_user');
+            if (data.success && data.user) {
+                currentUser = data.user;
+                return true;
+            } else {
+                window.location.href = 'index.html';
+                return false;
+            }
+        }
+        
+        function drawPixelLocal(x, y, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x * BASE_PIXEL_SIZE, y * BASE_PIXEL_SIZE, BASE_PIXEL_SIZE, BASE_PIXEL_SIZE);
+            pixels.set(`${x},${y}`, color);
+        }
+        
+        async function loadPixels() {
+            try {
+                const res = await fetch('api.php?action=get_pixels');
+                const data = await res.json();
+                if (data.success && data.pixels) {
+                    pixels.clear();
+                    for (const p of data.pixels) {
+                        pixels.set(`${p.x},${p.y}`, p.color);
+                    }
+                    drawFullCanvas();
+                    document.getElementById('totalPixels').innerText = data.total_placed || 0;
+                    document.getElementById('totalPlayers').innerText = data.total_players || 0;
+                }
+            } catch(e) {
+                console.error('Error loading pixels:', e);
+            }
+        }
+        
+        function drawFullCanvas() {
+            for (let y = 0; y < CANVAS_SIZE; y++) {
+                for (let x = 0; x < CANVAS_SIZE; x++) {
+                    const color = pixels.get(`${x},${y}`) || '#FFFFFF';
+                    ctx.fillStyle = color;
+                    ctx.fillRect(x * BASE_PIXEL_SIZE, y * BASE_PIXEL_SIZE, BASE_PIXEL_SIZE, BASE_PIXEL_SIZE);
+                }
+            }
+        }
+        
+        function renderPalette() {
+            const container = document.getElementById('colorPalette');
+            container.innerHTML = '';
+            colors.forEach(color => {
+                const div = document.createElement('div');
+                div.className = 'color-option';
+                div.style.backgroundColor = color;
+                div.onclick = () => selectColor(color);
+                if (color === selectedColor) div.classList.add('selected');
+                container.appendChild(div);
+            });
+        }
+        
+        function selectColor(color) {
+            selectedColor = color;
+            document.getElementById('selectedColorBox').style.backgroundColor = color;
+            document.getElementById('selectedColorHex').innerText = color;
+            document.querySelectorAll('.color-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.style.backgroundColor === color) opt.classList.add('selected');
+            });
+        }
+        
+        function showMessage(text, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.innerText = text;
+            msgDiv.className = `message ${type}`;
+            setTimeout(() => {
+                msgDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        function updateCooldownDisplay() {
+            const timerDiv = document.getElementById('cooldownTimer');
+            if (!canPlace) {
+                const remaining = Math.max(0, Math.ceil((nextPlaceTime - Date.now()) / 1000));
+                timerDiv.innerText = `${remaining} СЕК`;
+                timerDiv.style.color = remaining <= 3 ? '#ff7a6e' : '#ffd700';
+                if (remaining <= 0) {
+                    canPlace = true;
+                    timerDiv.innerText = 'ГОТОВО';
+                    timerDiv.style.color = '#7acf8e';
+                    if (cooldownInterval) clearInterval(cooldownInterval);
+                    // Обрабатываем очередь после окончания кулдауна
+                    processQueue();
+                }
+            } else {
+                timerDiv.innerText = 'ГОТОВО';
+                timerDiv.style.color = '#7acf8e';
+            }
+        }
+        
+        // Обработка очереди пикселей
+        async function processQueue() {
+            if (isProcessingQueue) return;
+            if (pendingPixels.length === 0) return;
+            if (!canPlace) return;
+            
+            isProcessingQueue = true;
+            
+            while (pendingPixels.length > 0 && canPlace) {
+                const pixel = pendingPixels.shift();
+                await sendPixelToServer(pixel.x, pixel.y, pixel.color);
+                if (!canPlace) {
+                    // Если кулдаун, возвращаем оставшиеся в очередь
+                    if (pendingPixels.length > 0) {
+                        showMessage(`Осталось ${pendingPixels.length} пикселей в очереди`, 'info');
+                    }
+                    break;
+                }
+            }
+            
+            isProcessingQueue = false;
+        }
+        
+        async function sendPixelToServer(x, y, color) {
+            return new Promise(async (resolve) => {
+                try {
+                    const result = await api('place_pixel', { x: x, y: y, color: color });
+                    
+                    if (result.success) {
+                        showMessage(`ПИКСЕЛЬ (${x},${y}) ЗАКРАШЕН!`, 'success');
+                        canPlace = false;
+                        nextPlaceTime = Date.now() + (result.cooldown || 30000);
+                        
+                        if (cooldownInterval) clearInterval(cooldownInterval);
+                        cooldownInterval = setInterval(updateCooldownDisplay, 1000);
+                        updateCooldownDisplay();
+                        
+                        const totalSpan = document.getElementById('totalPixels');
+                        const currentTotal = parseInt(totalSpan.innerText) || 0;
+                        const oldColor = pixels.get(`${x},${y}`);
+                        if (oldColor === '#FFFFFF') {
+                            totalSpan.innerText = currentTotal + 1;
+                        }
+                        resolve(true);
+                    } else {
+                        // Откатываем цвет при ошибке
+                        const oldColor = pixels.get(`${x},${y}`);
+                        if (oldColor) {
+                            drawPixelLocal(x, y, oldColor);
+                        }
+                        showMessage(result.message || 'ОШИБКА!', 'error');
+                        resolve(false);
+                    }
+                } catch(e) {
+                    const oldColor = pixels.get(`${x},${y}`);
+                    if (oldColor) {
+                        drawPixelLocal(x, y, oldColor);
+                    }
+                    showMessage('ОШИБКА СЕТИ!', 'error');
+                    resolve(false);
+                }
+            });
+        }
+        
+        async function placePixel(x, y) {
+            if (!canPlace) {
+                const remaining = Math.ceil((nextPlaceTime - Date.now()) / 1000);
+                showMessage(`ПОДОЖДИТЕ ${remaining} СЕКУНД`, 'error');
+                return;
+            }
+            
+            if (!currentUser) {
+                showMessage('СНАЧАЛА ВОЙДИТЕ В АККАУНТ', 'error');
+                return;
+            }
+            
+            // Проверяем, не ставим ли мы тот же цвет
+            const currentColor = pixels.get(`${x},${y}`);
+            if (currentColor === selectedColor) {
+                showMessage(`ПИКСЕЛЬ УЖЕ ЭТОГО ЦВЕТА!`, 'error');
+                return;
+            }
+            
+            // Мгновенная отрисовка
+            drawPixelLocal(x, y, selectedColor);
+            
+            // Добавляем в очередь
+            pendingPixels.push({ x: x, y: y, color: selectedColor });
+            
+            // Запускаем обработку очереди
+            processQueue();
+        }
+        
+        function getPixelCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+                e.preventDefault();
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            let canvasX = (clientX - rect.left) * scaleX;
+            let canvasY = (clientY - rect.top) * scaleY;
+            
+            canvasX = Math.max(0, Math.min(canvas.width, canvasX));
+            canvasY = Math.max(0, Math.min(canvas.height, canvasY));
+            
+            const pixelX = Math.floor(canvasX / BASE_PIXEL_SIZE);
+            const pixelY = Math.floor(canvasY / BASE_PIXEL_SIZE);
+            
+            return { x: pixelX, y: pixelY };
+        }
+        
+        function handleCanvasClick(e) {
+            const { x, y } = getPixelCoords(e);
+            if (x >= 0 && x < CANVAS_SIZE && y >= 0 && y < CANVAS_SIZE) {
+                placePixel(x, y);
+            }
+        }
+        
+        canvas.addEventListener('click', handleCanvasClick);
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const { x, y } = getPixelCoords(e);
+            if (x >= 0 && x < CANVAS_SIZE && y >= 0 && y < CANVAS_SIZE) {
+                placePixel(x, y);
+            }
+        });
+        
+        // Фоновая синхронизация
+        async function syncPixels() {
+            try {
+                const res = await fetch('api.php?action=get_pixels');
+                const data = await res.json();
+                if (data.success && data.pixels) {
+                    let changed = false;
+                    for (const p of data.pixels) {
+                        const key = `${p.x},${p.y}`;
+                        const currentColor = pixels.get(key);
+                        if (currentColor !== p.color) {
+                            pixels.set(key, p.color);
+                            changed = true;
+                        }
+                    }
+                    if (changed) {
+                        drawFullCanvas();
+                    }
+                    document.getElementById('totalPixels').innerText = data.total_placed || 0;
+                    document.getElementById('totalPlayers').innerText = data.total_players || 0;
+                }
+            } catch(e) {
+                console.error('Sync error:', e);
+            }
+        }
+        
+        async function init() {
+            const userLoaded = await loadUser();
+            if (!userLoaded) return;
+            
+            await loadPixels();
+            renderPalette();
+            selectColor('#FF0000');
+            
+            // Синхронизация каждые 3 секунды
+            updateInterval = setInterval(syncPixels, 3000);
+        }
+        
+        init();
+    </script>
+</body>
+</html>
